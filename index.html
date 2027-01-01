@@ -541,8 +541,8 @@
         <nav aria-label="Primary" style="display:flex;align-items:center;gap:16px;font-size:0.88rem;font-weight:600;flex-wrap:wrap;">
           <a href="#api" style="color:#527275;text-decoration:none;">API</a>
           <a href="https://docs.whatsmylocation.xyz.ci/" style="color:#527275;text-decoration:none;">Docs</a>
-          <a href="https://auth.whatsmylocation.xyz.ci/login" style="color:#527275;text-decoration:none;">Log in</a>
-          <a href="https://auth.whatsmylocation.xyz.ci/signup" style="color:#0f766e;text-decoration:none;">Sign up</a>
+          <a href="https://dash.whatsmylocation.xyz.ci/" id="navDashboard" style="color:#527275;text-decoration:none;">Dashboard</a><a href="https://auth.whatsmylocation.xyz.ci/login" id="navLogin" style="color:#527275;text-decoration:none;">Log in</a>
+          <a href="https://auth.whatsmylocation.xyz.ci/signup" id="navSignup" style="color:#0f766e;text-decoration:none;">Sign up</a>
         </nav>
         <div class="topbar-note"><span class="dot-live" aria-hidden="true"></span><span id="liveClock">Loading local time...</span></div>
       </div>
@@ -1217,6 +1217,21 @@
       // --- Init ---
       el('year').textContent = new Date().getFullYear();
       fetchIpLocation();
+      // auth nav toggle
+      try {
+        var loggedIn = document.cookie.indexOf('wml_logged_in=1') !== -1;
+        var navLogin = document.getElementById('navLogin');
+        var navSignup = document.getElementById('navSignup');
+        var navDash = document.getElementById('navDashboard');
+        if (navDash) navDash.style.display = loggedIn ? '' : '';
+        if (loggedIn) {
+          if (navLogin) navLogin.style.display = 'none';
+          if (navSignup) navSignup.style.display = 'none';
+          if (navDash) { navDash.style.color = '#0f766e'; navDash.textContent = 'Dashboard'; }
+        } else {
+          if (navDash) navDash.style.display = 'none';
+        }
+      } catch(e) {}
     })();
   </script>
 </body>
