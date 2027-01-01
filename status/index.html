@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Status — What's My Location</title>
+  <meta name="description" content="Live service status for whatsmylocation.xyz.ci.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#132a2e;--muted:#5f7478;--paper:#f6f8f7;--line:#e3e9e8;--teal:#0f766e;--green:#2f9e6a;--red:#d45a5a;--amber:#d89a2b;}
+    *{box-sizing:border-box} body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6}
+    .wrap{max-width:920px;margin:0 auto;padding:28px 20px 64px}
+    .top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:26px}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.2rem}
+    .logo{width:38px;height:38px;background:var(--teal);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff}
+    .brand span{color:var(--teal)} .links{display:flex;gap:14px;font-size:0.88rem;font-weight:600}.links a{color:#527275;text-decoration:none}
+    .hero{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 8px 28px rgba(19,42,46,.05);margin-bottom:20px}
+    .eyebrow{font-size:0.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
+    h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.8rem,4vw,2.6rem);margin:0 0 10px;letter-spacing:-0.02em}
+    .overall{display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:14px;margin-top:18px;font-weight:700}
+    .overall.ok{background:#edf8f2;color:#1f7a55;border:1px solid #d5eadf}
+    .overall.bad{background:#fdf3f3;color:#b44a4a;border:1px solid #f2dada}
+    .overall.checking{background:#f7f9fa;color:#5f7478;border:1px solid #e3e9e8}
+    .dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex-shrink:0}
+    .meta{margin-top:10px;color:#6f8587;font-size:0.84rem}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 28px rgba(19,42,46,.05);margin-bottom:20px}
+    .panel h2{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;margin:0 0 14px}
+    .service{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #eaefee;flex-wrap:wrap}
+    .service:last-child{border-bottom:none;padding-bottom:0}
+    .service-name{font-weight:600;color:#22383b}
+    .service-desc{font-size:0.8rem;color:#708486;margin-top:3px}
+    .status{display:inline-flex;align-items:center;gap:8px;font-size:0.8rem;font-weight:700;padding:7px 12px;border-radius:999px}
+    .status.ok{background:#edf8f2;color:#1f7a55}
+    .status.bad{background:#fdf3f3;color:#b44a4a}
+    .status.checking{background:#f6f8f8;color:#6f8587}
+    .status .sdot{width:7px;height:7px;border-radius:50%;background:currentColor}
+    .btn{appearance:none;border:1px solid #d7e2e0;background:#fff;color:#2f4a4d;font:inherit;font-size:0.84rem;font-weight:700;padding:10px 14px;border-radius:10px;cursor:pointer}
+    footer{margin-top:24px;padding-top:18px;border-top:1px solid #dfe7e6;font-size:0.8rem;color:#708486;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    footer a{color:#527275;text-decoration:none;margin-left:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="https://whatsmylocation.xyz.ci/"><div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.7" fill="currentColor" stroke="none"/></svg></div>what's my <span>location</span></a>
+      <div class="links"><a href="https://whatsmylocation.xyz.ci/">Home</a><a href="https://docs.whatsmylocation.xyz.ci/">Docs</a><a href="https://dash.whatsmylocation.xyz.ci/">Dashboard</a></div>
+    </div>
+
+    <section class="hero">
+      <p class="eyebrow">System status</p>
+      <h1>Service status</h1>
+      <p style="color:#5f7478;margin:0;">Live checks for whatsmylocation.xyz.ci services.</p>
+      <div class="overall checking" id="overall"><span class="dot"></span><span id="overallText">Checking services...</span></div>
+      <div class="meta">Last checked: <span id="lastChecked">—</span> <button class="btn" id="refreshBtn" type="button" style="margin-left:10px;">Refresh</button></div>
+    </section>
+
+    <section class="panel">
+      <h2>Services</h2>
+      <div id="services"></div>
+    </section>
+
+    <footer>
+      <div>&copy; 2027 whatsmylocation.xyz.ci</div>
+      <div><a href="https://whatsmylocation.xyz.ci/">Home</a><a href="https://docs.whatsmylocation.xyz.ci/">Docs</a><a href="https://privacy.whatsmylocation.xyz.ci/">Privacy</a><a href="https://terms.whatsmylocation.xyz.ci/">Terms</a></div>
+    </footer>
+  </div>
+
+  <script>
+    (function(){
+      var API_BASE = 'https://whatsmylocation-api.try-use.workers.dev';
+      var checks = [
+        { name: 'Main website', desc: 'whatsmylocation.xyz.ci', url: 'https://whatsmylocation.xyz.ci/', type: 'page' },
+        { name: 'API health', desc: 'Worker API /api/v1/health', url: API_BASE + '/api/v1/health', type: 'json', expect: function(d){ return d && d.success === true && d.status === 'ok'; } },
+        { name: 'Captcha service', desc: 'Captcha challenge generation', url: API_BASE + '/api/v1/captcha/challenge', type: 'json', expect: function(d){ return d && d.success === true && d.captcha && d.captcha.id; } },
+        { name: 'Auth service', desc: 'Signup/login endpoint (reachability)', url: API_BASE + '/api/v1/auth/me', type: 'json', expect: function(d, status){ return status === 401 || (d && d.success === false); } },
+        { name: 'API keys / account API', desc: 'Protected endpoint responds correctly', url: API_BASE + '/api/v1/keys', type: 'json', expect: function(d, status){ return status === 401 || (d && d.success === false); } },
+        { name: 'Docs', desc: 'docs.whatsmylocation.xyz.ci', url: 'https://docs.whatsmylocation.xyz.ci/', type: 'page' }
+      ];
+
+      var servicesEl = document.getElementById('services');
+      function render(items){
+        servicesEl.innerHTML = items.map(function(it){
+          var cls = it.state || 'checking';
+          var label = it.state === 'ok' ? 'Operational' : it.state === 'bad' ? 'Issue' : 'Checking...';
+          return '<div class="service"><div><div class="service-name">'+it.name+'</div><div class="service-desc">'+it.desc+(it.detail ? ' · '+it.detail : '')+'</div></div><span class="status '+cls+'"><span class="sdot"></span>'+label+'</span></div>';
+        }).join('');
+      }
+
+      async function checkOne(item){
+        var started = Date.now();
+        try {
+          var r = await fetch(item.url, { cache: 'no-store', mode: 'cors' });
+          var ms = Date.now() - started;
+          if (item.type === 'json') {
+            var d = await r.json();
+            var ok = item.expect ? item.expect(d, r.status) : r.ok;
+            return { state: ok ? 'ok' : 'bad', detail: ms + 'ms' };
+          } else {
+            // page check
+            return { state: r.ok ? 'ok' : 'bad', detail: ms + 'ms' };
+          }
+        } catch (e) {
+          // For page checks, CORS may block reading but site can still be up; try no-cors
+          if (item.type === 'page') {
+            try {
+              await fetch(item.url, { cache: 'no-store', mode: 'no-cors' });
+              return { state: 'ok', detail: 'reachable' };
+            } catch (e2) {}
+          }
+          return { state: 'bad', detail: 'unreachable' };
+        }
+      }
+
+      async function run(){
+        var items = checks.map(function(c){ return { name:c.name, desc:c.desc, state:'checking', detail:'' }; });
+        render(items);
+        document.getElementById('overall').className = 'overall checking';
+        document.getElementById('overallText').textContent = 'Checking services...';
+
+        for (var i=0;i<checks.length;i++){
+          (function(idx){
+            checkOne(checks[idx]).then(function(res){
+              items[idx].state = res.state;
+              items[idx].detail = res.detail;
+              render(items);
+              updateOverall(items);
+            });
+          })(i);
+        }
+        document.getElementById('lastChecked').textContent = new Date().toLocaleString();
+      }
+
+      function updateOverall(items){
+        var done = items.every(function(i){ return i.state !== 'checking'; });
+        var bad = items.some(function(i){ return i.state === 'bad'; });
+        var overall = document.getElementById('overall');
+        var text = document.getElementById('overallText');
+        if (!done) { overall.className = 'overall checking'; text.textContent = 'Checking services...'; return; }
+        if (bad) { overall.className = 'overall bad'; text.textContent = 'Some services are having issues'; }
+        else { overall.className = 'overall ok'; text.textContent = 'All systems operational'; }
+      }
+
+      document.getElementById('refreshBtn').addEventListener('click', run);
+      run();
+    })();
+  </script>
+</body>
+</html>
