@@ -1,34 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Not found â€” What's My Location</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  <style>
-    body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:#f6f8f7;color:#132a2e;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-    .card{max-width:560px;width:100%;background:#fff;border:1px solid #e3e9e8;border-radius:20px;padding:32px;box-shadow:0 10px 30px rgba(19,42,46,.06);text-align:center}
-    h1{font-family:'Space Grotesk',sans-serif;margin:0 0 10px;font-size:2rem} p{color:#5f7478;line-height:1.75;margin:0 0 18px}
-    a.btn{display:inline-block;background:#0f766e;color:#fff;text-decoration:none;padding:12px 18px;border-radius:11px;font-weight:700}
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>Page not found</h1>
-    <p id="msg">This page doesn't exist. It may have moved.</p>
-    <a class="btn" href="https://whatsmylocation.xyz.ci/">Go home</a>
-  </div>
-  <script>
-    (function(){
-      var p = location.pathname || '';
-      var m = p.match(/^\/r\/([A-Za-z0-9_-]+)\/?$/);
-      if (m) { location.replace('https://auth.whatsmylocation.xyz.ci/signup?ref=' + encodeURIComponent(m[1])); return; }
-      if (p === '/login' || p === '/login/') { location.replace('https://auth.whatsmylocation.xyz.ci/login'); return; }
-      if (p === '/signup' || p === '/signup/') { location.replace('https://auth.whatsmylocation.xyz.ci/signup' + location.search); return; }
-      if (p === '/dashboard' || p === '/dashboard/') { location.replace('https://auth.whatsmylocation.xyz.ci/dashboard'); return; }
-    })();
-  </script>
-</body>
-</html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Not found — What's My Location</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%230f172a%27/%3E%3Ccircle cx=%2716%27 cy=%2713%27 r=%275%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272%27/%3E%3Ccircle cx=%2716%27 cy=%2713%27 r=%272.2%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<style>body{margin:0;font-family:Inter,system-ui,sans-serif;background:#fbfbfa;color:#0f172a;min-height:100vh;display:grid;place-items:center;padding:32px} .box{max-width:560px} h1{font-family:'Instrument Serif',Georgia,serif;font-size:56px;font-weight:400;margin:0 0 12px;letter-spacing:-1px} p{color:#475569;line-height:1.7} a{color:#0f172a} .btn{display:inline-block;margin-top:14px;padding:12px 20px;border-radius:999px;background:#000;color:#fff;text-decoration:none;font-size:14px;font-weight:500}</style></head>
+<body><div class="box"><p style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#64748b;margin:0 0 10px">404</p><h1>Page not <em style="font-style:italic">found.</em></h1><p id="msg">This page doesn't exist. If you were looking for the API, it lives on our Worker backend.</p><p id="api" style="display:none"></p><a class="btn" href="https://whatsmylocation.xyz.ci/">Go home</a></div>
+<script>
+(function(){
+  var p=location.pathname||'/'; var q=location.search||''; var h=location.hash||'';
+  if(p.indexOf('/api/')===0 || p==='/api'){
+    var t='https://whatsmylocation-api.try-use.workers.dev' + p + q + h;
+    document.getElementById('msg').innerHTML='This is an API path. The live API is hosted on the Worker backend. Redirecting you now...';
+    document.getElementById('api').style.display='block';
+    document.getElementById('api').innerHTML='<a href="'+t+'">'+t+'</a>';
+    location.replace(t);
+    return;
+  }
+  var map={'/login':'https://auth.whatsmylocation.xyz.ci/login/','/login/':'https://auth.whatsmylocation.xyz.ci/login/','/signup':'https://auth.whatsmylocation.xyz.ci/signup/','/signup/':'https://auth.whatsmylocation.xyz.ci/signup/','/dashboard':'https://dash.whatsmylocation.xyz.ci/','/dashboard/':'https://dash.whatsmylocation.xyz.ci/'};
+  if(map[p]){ location.replace(map[p]+q+h); return; }
+  if(p.indexOf('/r/')===0){ location.replace('https://auth.whatsmylocation.xyz.ci/signup?ref='+encodeURIComponent(p.split('/')[2]||'')); return; }
+})();
+</script></body></html>
