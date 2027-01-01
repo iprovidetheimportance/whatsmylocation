@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — What's My Location</title>
+  <meta name="description" content="Privacy policy for whatsmylocation.xyz.ci and its public API.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--ink:#132a2e;--muted:#5f7478;--paper:#f6f8f7;--line:#e3e9e8;--teal:#0f766e;}
+    *{box-sizing:border-box} body{margin:0;font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.75;-webkit-font-smoothing:antialiased}
+    .wrap{max-width:860px;margin:0 auto;padding:28px 20px 64px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.2rem}
+    .logo{width:38px;height:38px;background:var(--teal);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff}
+    .brand span{color:var(--teal)}
+    .links{display:flex;gap:14px;flex-wrap:wrap;font-size:0.88rem;font-weight:600}
+    .links a{color:#527275;text-decoration:none}.links a:hover{color:var(--teal)}
+    .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:0 8px 28px rgba(19,42,46,.05)}
+    .eyebrow{font-size:0.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
+    h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.15;margin:0 0 10px;letter-spacing:-0.02em}
+    .updated{color:#6f8587;font-size:0.86rem;margin:0 0 24px}
+    h2{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;margin:28px 0 8px;color:#163133}
+    p,li{color:#556b6e;font-size:0.95rem}
+    ul{padding-left:20px;margin:8px 0 0}
+    li{margin:6px 0}
+    a{color:var(--teal)}
+    .note{background:#f7fafa;border:1px solid #e6ecec;border-radius:12px;padding:14px 16px;margin-top:18px;font-size:0.88rem;color:#5f7478}
+    footer{margin-top:24px;padding-top:18px;border-top:1px solid #dfe7e6;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:0.8rem;color:#708486}
+    footer a{color:#527275;text-decoration:none;margin-left:12px}
+    @media(max-width:640px){.card{padding:22px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="https://whatsmylocation.xyz.ci/"><div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.7" fill="currentColor" stroke="none"/></svg></div>what's my <span>location</span></a>
+      <div class="links"><a href="https://whatsmylocation.xyz.ci/">Home</a><a href="https://docs.whatsmylocation.xyz.ci/">API Docs</a><a href="https://terms.whatsmylocation.xyz.ci/">Terms</a></div>
+    </div>
+    <main class="card">
+      <p class="eyebrow">Legal</p>
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last updated: January 1, 2027</p>
+
+      <p>This Privacy Policy explains how <strong>whatsmylocation.xyz.ci</strong> ("we", "us", "the Service") handles information when you use our website and public API.</p>
+
+      <h2>1. Information the website uses</h2>
+      <ul>
+        <li><strong>Precise location (GPS):</strong> If you click "Use my precise location", your browser asks for permission to share your device location. This is optional. Your precise coordinates are used in your browser to show your position on the map and are not stored by us on a server.</li>
+        <li><strong>IP-based location:</strong> The website may look up approximate location information based on your IP address (via a third-party IP geolocation provider) to display your approximate location. This lookup is used to provide the feature you requested.</li>
+        <li><strong>Device/browser info shown on the page:</strong> Information like browser name, platform, screen size, and local time is read locally in your browser for display only.</li>
+      </ul>
+
+      <h2>2. Public API</h2>
+      <p>When you use the API (for example <code>/api/v1/me</code> or <code>/api/v1/lookup</code>), the service processes the IP address you provide (or the requesting IP for <code>/me</code>) to return geolocation/network information. API requests may be logged in standard server logs (such as IP address, timestamp, requested URL, and user agent) for security, abuse prevention, and reliability.</p>
+
+      <h2>3. Cookies and tracking</h2>
+      <p>We do not intentionally use advertising cookies or tracking pixels. The site uses third-party resources (such as map tiles from OpenStreetMap and fonts/CDN assets) which may collect technical data according to their own policies.</p>
+
+      <h2>4. Third-party services</h2>
+      <ul>
+        <li><strong>OpenStreetMap</strong> — map tiles/display.</li>
+        <li><strong>IP geolocation provider(s)</strong> (e.g. ipwho.is) — used to resolve IP-based location data.</li>
+        <li><strong>CDN/font providers</strong> — used to load site assets (e.g. Leaflet, Google Fonts, unpkg).</li>
+      </ul>
+      <p>These services have their own privacy policies.</p>
+
+      <h2>5. Data retention</h2>
+      <p>We do not maintain a user account database for this service. Any server logs, if present, are kept only as long as reasonably necessary for operation, security, and debugging.</p>
+
+      <h2>6. Your choices</h2>
+      <ul>
+        <li>You can deny browser location permission and still use IP-based approximate location.</li>
+        <li>You can stop using the website/API at any time.</li>
+      </ul>
+
+      <h2>7. Changes</h2>
+      <p>We may update this policy from time to time. The "Last updated" date will reflect the latest version.</p>
+
+      <h2>8. Contact</h2>
+      <p>For privacy questions, contact the site operator via the project repository/contact channel associated with this service.</p>
+
+      <div class="note"><strong>Summary:</strong> Precise GPS is optional and handled in your browser. IP lookups are used to provide location features. We don't sell personal data.</div>
+    </main>
+    <footer>
+      <div>&copy; 2027 whatsmylocation.xyz.ci</div>
+      <div><a href="https://whatsmylocation.xyz.ci/">Home</a><a href="https://docs.whatsmylocation.xyz.ci/">Docs</a><a href="https://terms.whatsmylocation.xyz.ci/">Terms</a></div>
+    </footer>
+  </div>
+</body>
+</html>
