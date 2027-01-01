@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>What's My Location? — Find your location, IP & more</title>
-  <meta name="description" content="See your current location on a map, your coordinates, IP address, timezone, and network details — all in one place. Private and fast.">
+  <title>What's My Location — Find your location, IP &amp; API</title>
+  <meta name="description" content="Discover your position on an interactive map, coordinates, IP address, timezone, solar time, and network details — paired with a fast geolocation API.">
   <meta name="theme-color" content="#0f172a">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230f172a'/%3E%3Cpath d='M16 29s-8-8.5-8-14a8 8 0 1 1 16 0c0 5.5-8 14-8 14z' fill='%23fff' fill-opacity='.28' stroke='%23fff' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='13' r='5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='16' cy='13' r='2.2' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,741 +15,1111 @@
     :root {
       --ink: #0f172a;
       --muted: hsl(215, 25%, 32%);
+      --basis: hsl(201, 100%, 13%);
       --paper: #fbfbfa;
-      --card: #ffffff;
-      --line: #e6e8ec;
-      --teal: #0f172a;
-      --teal-dark: #000000;
-      --teal-soft: #f1f5f9;
-      --accent: #0f172a;
-      --radius: 18px;
-      --shadow: 0 8px 28px rgba(15, 23, 42, 0.06), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --card: rgba(255, 255, 255, 0.88);
+      --line: #e4e7ec;
+      --black: #000000;
+      --white: #ffffff;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+      --green-line: #bbf7d0;
+      --amber: #b45309;
+      --red: #b91c1c;
+      --shadow: 0 16px 48px rgba(15, 23, 42, 0.05), 0 2px 8px rgba(15, 23, 42, 0.03);
     }
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-weight: 400;
       color: var(--ink);
       background: var(--paper);
-      line-height: 1.5;
+      line-height: 1.625;
       min-height: 100vh;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
-    body::before { content:''; position:fixed; inset:0; background: radial-gradient(ellipse 60% 50% at 80% 0%, #e8eef6 0%, transparent 70%), radial-gradient(ellipse 40% 40% at 10% 80%, #eef2ea 0%, transparent 70%); pointer-events:none; z-index:0; }
-    body::after { content:none; }
-    .wrap {
-      position: relative;
-      z-index: 1;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 28px 20px 60px;
+
+    /* Rainbow spinning loader */
+    .rainbow-spinner {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #ef4444, #f97316, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+      animation: wmlSpin 0.8s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 6px rgba(99, 102, 241, 0.25));
+    }
+    .rainbow-spinner.lg {
+      width: 42px;
+      height: 42px;
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 0);
+      mask: radial-gradient(farthest-side, transparent calc(100% - 4.5px), #000 0);
+    }
+    .rainbow-spinner.sm {
+      width: 15px;
+      height: 15px;
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 0);
+      mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 0);
+    }
+    @keyframes wmlSpin { to { transform: rotate(360deg); } }
+
+    /* Entrance animations */
+    .fade-rise {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeRise 0.8s ease-out forwards;
+    }
+    .delay-1 { animation-delay: 0.2s; }
+    .delay-2 { animation-delay: 0.4s; }
+    .delay-3 { animation-delay: 0.6s; }
+    @keyframes fadeRise {
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Header */
-    .topbar {
+    /* Full-screen Editorial Video Hero */
+    .hero-stage {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      background: var(--basis);
+      overflow: hidden;
       display: flex;
+      flex-direction: column;
+    }
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+    /* Soft overlay for crisp deep-navy legibility + editorial fade into page */
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.56) 40%, rgba(251, 251, 250, 0.82) 78%, rgba(251, 251, 250, 1) 100%),
+        rgba(15, 23, 42, 0.08);
+      pointer-events: none;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 3-Column Distributed Navigation Bar */
+    .site-nav {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 28px;
-      flex-wrap: wrap;
+      padding: 24px 0;
+      gap: 24px;
     }
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      justify-self: start;
       text-decoration: none;
-      color: inherit;
+      color: var(--ink);
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 30px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: flex-start;
+      white-space: nowrap;
     }
-    .logo {
-      width: 44px;
-      height: 44px;
-      background: var(--teal);
-      border-radius: 14px;
+    .brand sup {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      margin-left: 3px;
+      margin-top: 2px;
+      color: var(--ink);
+      opacity: 0.72;
+      letter-spacing: 0;
+    }
+    .nav-center {
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #fff;
-      flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.25);
+      gap: 40px;
     }
-    .logo svg { width: 24px; height: 24px; display: block; }
-    .brand-name {
-      font-family: 'Space Grotesk', 'DM Sans', sans-serif;
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+    .nav-center a {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
       color: var(--ink);
+      text-decoration: none;
+      opacity: 0.85;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
     }
-    .brand-name span { color: var(--teal); }
-    .topbar-note {
-      font-size: 0.86rem;
-      color: var(--muted);
+    .nav-center a:hover { opacity: 1; transform: translateY(-1px); }
+    .nav-right {
+      justify-self: end;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 14px;
     }
-    .dot-live {
-      width: 8px; height: 8px;
-      background: #3dba7a;
-      border-radius: 50%;
-      display: inline-block;
-      box-shadow: 0 0 0 4px rgba(61, 186, 122, 0.15);
-      animation: pulse 2.4s ease-in-out infinite;
+    .nav-text-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      opacity: 0.85;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
     }
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 0 4px rgba(61,186,122,0.15); }
-      50% { box-shadow: 0 0 0 8px rgba(61,186,122,0.08); }
-    }
+    .nav-text-link:hover { opacity: 1; }
 
-    /* Hero */
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-      gap: 28px;
-      align-items: end;
-      margin-bottom: 26px;
+    /* Mobile menu toggle */
+    .menu-toggle {
+      display: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      color: var(--ink);
+      border-radius: 9999px;
+      width: 40px;
+      height: 40px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
-    .eyebrow {
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      margin-top: 4px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer a {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+    .mobile-drawer a:hover { background: #f1f5f9; }
+
+    /* Pill Action Buttons */
+    .pill {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--teal);
-      margin-bottom: 14px;
-    }
-    .eyebrow::before {
-      content: '';
-      width: 22px; height: 2px;
-      background: var(--teal);
-      border-radius: 2px;
-    }
-    h1 {
-      font-family: 'Space Grotesk', 'DM Sans', sans-serif;
-      font-size: clamp(2rem, 5vw, 3.4rem);
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      margin: 0 0 16px;
-      color: #102628;
-      max-width: 760px;
-    }
-    h1 .soft { color: #6a8a8d; }
-    .hero p.lead {
-      margin: 0;
-      font-size: 1.05rem;
-      color: var(--muted);
-      max-width: 640px;
-      line-height: 1.75;
-    }
-    .hero-actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-start;
-    }
-    .btn {
-      appearance: none;
-      border: 1px solid transparent;
-      font-family: inherit;
-      font-size: 0.94rem;
-      font-weight: 600;
-      padding: 14px 22px;
-      border-radius: 12px;
+      border-radius: 9999px;
+      background: var(--black);
+      color: var(--white);
+      text-decoration: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 24px;
+      border: 1px solid var(--black);
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: transform 200ms ease-in-out, opacity 200ms ease-in-out, background 200ms ease;
+      white-space: nowrap;
+    }
+    .pill:hover { transform: scale(1.03); }
+    .pill:disabled { opacity: 0.65; cursor: wait; transform: none; }
+    .pill-hero {
+      padding: 20px 56px;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    .pill-ghost {
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      border-color: rgba(15, 23, 42, 0.18);
+      backdrop-filter: blur(8px);
+    }
+    .pill-ghost:hover { background: #ffffff; }
+    .pill-sm { padding: 8px 16px; font-size: 13px; }
+
+    /* Centered Hero Content */
+    .hero-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 0 88px;
+    }
+    .hero-kicker {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 22px;
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      white-space: nowrap;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      padding: 7px 14px;
+      border-radius: 9999px;
+      backdrop-filter: blur(8px);
     }
-    .btn-primary {
-      background: var(--teal);
-      color: #fff;
-      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.22);
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.18);
+      animation: wmlPulse 2.4s ease-in-out infinite;
     }
-    .btn-primary:hover { background: var(--teal-dark); transform: translateY(-1px); }
-    .btn-primary:active { transform: translateY(0); }
-    .btn-primary:disabled { opacity: 0.7; cursor: wait; transform: none; }
-    .btn-secondary {
-      background: #fff;
+    @keyframes wmlPulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.18); }
+      50% { box-shadow: 0 0 0 8px rgba(22, 163, 74, 0.06); }
+    }
+    .hero-h1 {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 80px;
+      line-height: 0.95;
+      letter-spacing: -2.46px;
       color: var(--ink);
-      border-color: #d7e2e0;
+      margin: 0 0 28px;
+      max-width: 960px;
     }
-    .btn-secondary:hover { border-color: #b9cdca; background: #fbfdfd; }
-    .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    /* Spec: non-italic variant for em stylistic emphasis */
+    h1 em, h2 em, .editorial-em {
+      font-style: normal;
+      position: relative;
+      display: inline-block;
+      color: hsl(201, 100%, 13%);
+      border-bottom: 2px solid rgba(15, 23, 42, 0.22);
+      padding-bottom: 2px;
+    }
+    .hero-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.625;
+      color: var(--muted);
+      max-width: 670px;
+      margin: 0 auto;
+    }
+    .hero-cta-row {
+      margin-top: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .hero-clock-row {
+      margin-top: 28px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .scroll-cue {
+      margin-top: 42px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      opacity: 0.72;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .scroll-cue:hover { opacity: 1; transform: translateY(2px); }
 
-    /* Main grid */
-    .grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
-      gap: 22px;
-      align-items: stretch;
+    /* Main Content Container */
+    .main-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 32px 84px;
     }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 36px 0 22px;
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin: 0 0 8px;
+    }
+    .section-title {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 48px;
+      line-height: 1;
+      letter-spacing: -0.025em;
+      margin: 0;
+      color: var(--ink);
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Editorial Cards */
     .card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: var(--radius);
+      border-radius: 24px;
+      padding: 24px;
       box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.92fr);
+      gap: 22px;
+      align-items: stretch;
     }
 
-    /* Map card */
+    /* Map Card */
     .map-card {
-      padding: 10px;
       display: flex;
       flex-direction: column;
-      min-height: 520px;
+      padding: 20px;
     }
     .map-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 16px;
-      padding: 14px 10px 14px 10px;
+      gap: 14px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
     }
-    .map-head-left .label {
-      font-size: 0.74rem;
-      font-weight: 700;
+    .map-label {
+      font-size: 11px;
+      font-weight: 500;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: #7a8e91;
-      margin-bottom: 6px;
+      color: #64748b;
       display: block;
+      margin-bottom: 4px;
     }
-    .map-head-left .address {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--ink);
-      line-height: 1.45;
+    .address-text {
       margin: 0;
-      min-height: 1.5em;
+      font-family: 'Instrument Serif', serif;
+      font-size: 28px;
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 32px;
     }
-    .map-head-left .address.muted { color: #8a9a9d; font-weight: 500; }
+    .address-text.muted { color: #64748b; }
     .coord-pill {
-      font-family: 'Space Grotesk', ui-monospace, monospace;
-      font-size: 0.82rem;
-      color: #3f6366;
-      background: #f2f8f7;
-      border: 1px solid #dbe8e6;
-      padding: 10px 14px;
-      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      background: #f1f5f9;
+      border: 1px solid var(--line);
+      padding: 8px 12px;
+      border-radius: 9999px;
       white-space: nowrap;
-      min-width: 180px;
-      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .coord-pill:hover { background: #e2e8f0; transform: scale(1.02); }
+    .layer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .seg {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid var(--line);
+      border-radius: 9999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .seg button.active {
+      background: var(--black);
+      color: var(--white);
     }
     .map-frame {
-      flex: 1;
-      min-height: 400px;
-      border-radius: 14px;
-      overflow: hidden;
       position: relative;
-      background: #e9efee;
-      isolation: isolate;
+      flex: 1;
+      min-height: 410px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #e2e8f0;
     }
-    #map {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-    /* soften leaflet tiles slightly */
-    .leaflet-tile { filter: saturate(0.72) brightness(1.01) contrast(0.98); }
-    .leaflet-control-zoom a { color: var(--ink) !important; }
+    #map { width: 100%; height: 100%; min-height: 410px; z-index: 1; }
     .map-overlay {
       position: absolute;
-      bottom: 16px;
-      left: 16px;
-      z-index: 500;
-      background: rgba(255,255,255,0.94);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(19,42,46,0.08);
-      font-size: 0.78rem;
-      color: var(--muted);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-      max-width: calc(100% - 32px);
+      bottom: 14px;
+      left: 14px;
+      z-index: 400;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink);
+      font-size: 12px;
+      padding: 8px 13px;
+      border-radius: 9999px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      max-width: calc(100% - 28px);
     }
-    .map-overlay strong { color: var(--ink); font-weight: 600; }
 
-    /* Details card */
-    .details-card { padding: 22px; display: flex; flex-direction: column; }
-    .card-title-row {
+    /* Details Card */
+    .details-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 18px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
     }
     .card-title {
-      font-family: 'Space Grotesk', 'DM Sans', sans-serif;
-      font-size: 1.1rem;
-      font-weight: 700;
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 32px;
+      line-height: 1;
       margin: 0;
-      color: var(--ink);
+      letter-spacing: -0.02em;
     }
     .status-badge {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: #f4f7f7;
-      color: #6a7f82;
-      border: 1px solid #e6eceb;
-      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      background: #f1f5f9;
+      color: var(--muted);
+      border: 1px solid var(--line);
     }
-    .status-badge .s-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: #b8c7c8;
-    }
-    .status-badge.ok { background: #ecf8f2; color: #237a57; border-color: #d4eadf; }
-    .status-badge.ok .s-dot { background: #3dba7a; }
-    .status-badge.warn { background: #fef8ec; color: #a0681e; border-color: #f3e6c8; }
-    .status-badge.warn .s-dot { background: #e9a83a; }
-    .status-badge.err { background: #fdf2f2; color: #b44a4a; border-color: #f2dada; }
-    .status-badge.err .s-dot { background: #dc6a6a; }
+    .status-badge.ok { background: var(--green-bg); color: var(--green); border-color: var(--green-line); }
+    .status-badge.err { background: #fef2f2; color: var(--red); border-color: #fecaca; }
+    .status-badge.warn { background: #fffbeb; color: var(--amber); border-color: #fde68a; }
+    .s-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
-    .info-list { list-style: none; margin: 0; padding: 0; flex: 1; }
+    .info-list { list-style: none; padding: 0; margin: 0; }
     .info-row {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
+      gap: 12px;
       padding: 13px 0;
-      border-bottom: 1px dashed #e8eded;
+      border-bottom: 1px solid #eef1f4;
     }
-    .info-row:last-child { border-bottom: none; padding-bottom: 4px; }
+    .info-row:last-child { border-bottom: none; }
     .info-label {
-      font-size: 0.84rem;
-      color: #6c8083;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 500;
+      white-space: nowrap;
     }
-    .info-label .ico {
-      width: 28px; height: 28px;
-      background: #f4f8f7;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #6a8d8a;
-      flex-shrink: 0;
-    }
-    .info-label .ico svg { width: 15px; height: 15px; }
     .info-value {
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 14px;
       color: var(--ink);
+      font-weight: 500;
       text-align: right;
       word-break: break-word;
-      line-height: 1.45;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: flex-end;
     }
-    .info-value.muted { color: #9aaaa9; font-weight: 500; }
-    .info-value.mono { font-family: 'Space Grotesk', ui-monospace, monospace; font-size: 0.84rem; letter-spacing: -0.01em; }
-
-    .card-note {
-      margin-top: 18px;
-      padding: 14px 14px;
-      background: #f7fafa;
-      border: 1px solid #e8eeee;
-      border-radius: 12px;
-      font-size: 0.78rem;
-      color: #6b8082;
-      line-height: 1.7;
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
+    .info-value.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+    .info-value.muted { color: #64748b; font-weight: 400; }
+    .copy-mini {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: #475569;
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
     }
-    .card-note svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; color: #7fa3a0; }
-    .card-note p { margin: 0; }
+    .copy-mini:hover { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .privacy-note {
+      margin-top: 16px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
 
-    /* Secondary grid */
-    .grid-secondary {
+    /* Secondary Grid */
+    .triple-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
       margin-top: 22px;
     }
-    .mini-card { padding: 22px; }
-    .mini-card-head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .mini-icon {
-      width: 42px; height: 42px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .mini-icon svg { width: 20px; height: 20px; }
-    .mini-icon.teal { background: var(--teal-soft); color: var(--teal); }
-    .mini-icon.peach { background: #fdf0ea; color: #d97757; }
-    .mini-icon.slate { background: #f0f4f6; color: #5a7282; }
-    .mini-card h3 {
-      margin: 0;
-      font-size: 0.98rem;
-      font-weight: 700;
+    .metric-big {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 40px;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
       color: var(--ink);
-    }
-    .mini-card .sub {
-      margin: 2px 0 0;
-      font-size: 0.76rem;
-      color: #829698;
-    }
-    .mini-big {
-      font-family: 'Space Grotesk', 'DM Sans', sans-serif;
-      font-size: 1.45rem;
-      font-weight: 700;
-      color: var(--ink);
-      margin: 0 0 6px;
-      line-height: 1.25;
+      margin: 10px 0 6px;
       word-break: break-word;
     }
-    .mini-big.muted { color: #a0aeaf; font-size: 1.1rem; font-weight: 500; }
-    .mini-detail {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin: 0;
-      line-height: 1.7;
+    .metric-sub { font-size: 13.5px; color: #64748b; margin: 0; }
+    .mini-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
     }
-    .mini-detail span { color: #4f6a6d; }
+    .tag {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #334155;
+      background: #f1f5f9;
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      border-radius: 9999px;
+    }
+
+    /* Interactive Tools Row */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 22px;
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid #d7dce3;
+      background: #fff;
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
+    }
+    .dist-result {
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .dist-num {
+      font-family: 'Instrument Serif', serif;
+      font-size: 34px;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    /* API Showcase Section */
+    .api-section {
+      margin-top: 48px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 28px;
+      padding: 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 32px;
+      align-items: center;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.16);
+    }
+    .api-section .eyebrow { color: #94a3b8; }
+    .api-section h2 {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 52px;
+      line-height: 0.98;
+      letter-spacing: -1.4px;
+      margin: 0 0 16px;
+      color: #ffffff;
+    }
+    .api-section h2 em {
+      color: #cbd5e1;
+      border-bottom-color: rgba(255, 255, 255, 0.25);
+    }
+    .api-section p { color: #cbd5e1; font-size: 16px; margin: 0 0 22px; }
+    .api-features {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .api-chip {
+      font-size: 12px;
+      font-weight: 500;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px 12px;
+      border-radius: 9999px;
+    }
+    .code-shell {
+      background: #020617;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .code-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lang-tabs { display: flex; gap: 6px; }
+    .lang-tabs button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+    }
+    .lang-tabs button.active { background: #ffffff; color: #000000; }
+    .code-shell pre {
+      margin: 0;
+      padding: 20px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.75;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
 
     /* Footer */
     footer {
-      margin-top: 36px;
-      padding: 22px 4px 0;
-      border-top: 1px solid #dfe7e6;
+      margin-top: 56px;
+      padding-top: 26px;
+      border-top: 1px solid var(--line);
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
-      font-size: 0.8rem;
-      color: #708486;
+      font-size: 13px;
+      color: #64748b;
     }
-    footer a { color: var(--teal); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
-    .foot-right { display: flex; gap: 18px; flex-wrap: wrap; }
+    footer .foot-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    footer a { color: #475569; text-decoration: none; font-weight: 500; }
+    footer a:hover { color: var(--ink); }
 
     /* Toast */
     .toast {
       position: fixed;
       bottom: 24px;
       left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: #1f3538;
-      color: #fff;
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-size: 0.86rem;
+      transform: translateX(-50%) translateY(20px);
+      background: #000000;
+      color: #ffffff;
+      font-size: 13.5px;
       font-weight: 500;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+      padding: 11px 20px;
+      border-radius: 9999px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.22s ease;
-      z-index: 2000;
-      max-width: min(560px, calc(100vw - 40px));
-      text-align: center;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 9999;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Responsive */
-    @media (max-width: 1020px) {
-      .hero { grid-template-columns: 1fr; gap: 20px; align-items: start; }
-      .grid { grid-template-columns: 1fr; }
-      .map-card { min-height: 460px; }
+    @media (max-width: 1024px) {
+      .workspace-grid, .api-section { grid-template-columns: 1fr; }
+      .triple-grid { grid-template-columns: 1fr; }
+      .dual-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 800px) {
-      .grid-secondary { grid-template-columns: 1fr; }
-      #api .api-grid, #api div[style*="grid-template-columns:repeat(3"] { grid-template-columns: 1fr !important; }
+    @media (max-width: 820px) {
+      .nav-center { display: none; }
+      .menu-toggle { display: inline-flex; }
+      .site-nav { grid-template-columns: 1fr auto; }
+      .hero-h1 { font-size: 56px; letter-spacing: -1.6px; }
+      .api-section { padding: 28px 22px; }
+      .api-section h2 { font-size: 40px; }
     }
-    @media (max-width: 640px) {
-      .wrap { padding: 20px 16px 44px; }
-      .topbar { margin-bottom: 22px; }
-      .topbar-note { width: 100%; }
-      h1 { font-size: 2rem; margin-bottom: 14px; }
-      .hero p.lead { font-size: 0.96rem; }
-      .hero-actions { flex-direction: column; align-items: stretch; }
-      .btn { justify-content: center; width: 100%; }
-      .map-card { min-height: 420px; padding: 8px; }
-      .map-frame { min-height: 320px; }
-      .map-head { padding: 12px 8px; flex-direction: column; align-items: flex-start; }
-      .coord-pill { width: 100%; text-align: left; white-space: normal; }
-      .details-card { padding: 18px; }
-      .info-row { flex-direction: column; align-items: flex-start; gap: 6px; }
-      .info-value { text-align: left; }
-      footer { flex-direction: column; align-items: flex-start; }
+    @media (max-width: 600px) {
+      .hero-inner, .main-wrap { padding-left: 20px; padding-right: 20px; }
+      .hero-h1 { font-size: 48px; letter-spacing: -1.4px; }
+      .hero-sub { font-size: 16px; }
+      .pill-hero { padding: 16px 32px; font-size: 15px; width: 100%; }
+      .hero-cta-row { width: 100%; flex-direction: column; margin-top: 36px; }
+      .nav-text-link { display: none; }
+      .section-title { font-size: 38px; }
+      .field-grid { grid-template-columns: 1fr; }
+      .map-frame, #map { min-height: 340px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      .fade-rise { opacity: 1; transform: none; }
     }
-
-    /* ===== New editorial cinematic style ===== */
-    .hero-shell{position:relative;min-height:100vh;overflow:hidden;background:#0f172a;}
-    .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(0.2) brightness(0.72) contrast(1.02);}
-    .hero-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0.62) 0%,rgba(255,255,255,0.46) 35%,rgba(251,251,250,0.88) 78%,rgba(251,251,250,1) 100%);}
-    .hero-wrap{position:relative;z-index:2;max-width:1280px;padding:0 32px 40px;min-height:100vh;display:flex;flex-direction:column;}
-    .site-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:24px 0;}
-    .brand-wordmark{font-family:'Instrument Serif',serif;font-size:30px;font-weight:400;color:#0f172a;letter-spacing:-0.02em;line-height:1;display:inline-flex;align-items:flex-start;}
-    .brand-wordmark sup{font-family:'Inter',sans-serif;font-size:10px;font-weight:500;margin-top:6px;margin-left:4px;color:#475569;letter-spacing:0;}
-    .nav-center{display:flex;gap:40px;justify-content:center;align-items:center;}
-    .nav-center a,.nav-link-plain{font-size:14px;font-weight:500;color:#0f172a;text-decoration:none;opacity:.82;transition:opacity .2s,transform .2s;}
-    .nav-center a:hover,.nav-link-plain:hover{opacity:1;}
-    .nav-right{display:flex;justify-content:flex-end;align-items:center;gap:18px;}
-    .pill-cta{display:inline-flex;align-items:center;justify-content:center;border-radius:9999px;background:#000;color:#fff;text-decoration:none;font-family:'Inter',sans-serif;font-size:14px;font-weight:500;padding:10px 24px;border:1px solid #000;cursor:pointer;transition:transform .2s ease,opacity .2s ease;white-space:nowrap;}
-    .pill-cta:hover{transform:scale(1.03);}
-    .pill-cta-lg{padding:20px 56px;font-size:16px;}
-    .pill-ghost{background:rgba(255,255,255,0.55);color:#0f172a;border-color:rgba(15,23,42,0.18);backdrop-filter:blur(6px);}
-    .pill-ghost:hover{background:rgba(255,255,255,0.82);}
-    .hero{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;flex:1;max-width:1280px;padding:40px 0 56px;margin:0;}
-    .hero .eyebrow{font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#475569;margin:0 0 18px;display:inline-flex;}
-    .hero .eyebrow::before{display:none;}
-    .hero h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:80px;line-height:0.95;letter-spacing:-2.46px;margin:0 0 24px;color:#0f172a;max-width:980px;}
-    .hero h1 em{font-style:italic;}
-    .hero p.lead{font-family:'Inter',sans-serif;font-size:18px;line-height:1.625;color:hsl(215,25%,32%);max-width:670px;margin:0;}
-    .hero-actions{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:48px;}
-    .hero-meta{margin-top:28px;display:flex;align-items:center;gap:10px;font-size:14px;color:#475569;font-weight:500;}
-    .hero-anim{opacity:0;transform:translateY(24px);animation:fadeRise .8s ease-out forwards;}
-    .hero-anim.d2{animation-delay:.2s;}
-    .hero-anim.d3{animation-delay:.4s;}
-    .hero-anim.d4{animation-delay:.6s;}
-    @keyframes fadeRise{to{opacity:1;transform:translateY(0);}}
-    /* keep tool section spacing */
-    #tool{padding-top:28px;}
-    /* Adjust old components to new palette */
-    .btn-primary{background:#000 !important;color:#fff !important;border-color:#000 !important;}
-    .btn-primary:hover{background:#111 !important;}
-    .status-badge .s-dot, .dot-live{background:#22a06a;}
-    .brand-name span{color:#0f172a;}
-    .logo{background:#0f172a;box-shadow:0 6px 16px rgba(15,23,42,0.18);}
-    a{color:#0f172a;}
-    @media (max-width: 980px){
-      .site-nav{grid-template-columns:1fr;gap:16px;}
-      .nav-center{display:none;}
-      .nav-right{justify-content:flex-start;flex-wrap:wrap;}
-      .hero h1{font-size:56px;}
-      .hero-wrap{min-height:auto;}
-      .hero-shell{min-height:auto;}
-      .hero{padding:28px 0 40px;}
-    }
-    @media (max-width: 640px){
-      .hero-wrap{padding:0 20px 28px;}
-      .hero h1{font-size:48px;letter-spacing:-1.4px;}
-      .pill-cta-lg{padding:16px 28px;font-size:15px;}
-      .hero-actions{flex-direction:column;align-items:stretch;}
-    }
-
   </style>
 </head>
 <body>
-  <div class="hero-shell">
-    <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23cfdde8'/%3E%3Cstop offset='100%25' stop-color='%23eef2ea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='800' fill='url(%23g)'/%3E%3C/svg%3E">
+  <!-- Full-bleed Editorial Video Hero -->
+  <section class="hero-stage">
+    <video class="hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
       <source src="https://designerstephen.github.io/public-assets/videos/serene-art-hero.mp4" type="video/mp4">
     </video>
-    <div class="hero-overlay"></div>
-    <div class="wrap hero-wrap">
-      <nav class="site-nav" aria-label="Primary">
-        <a class="brand" href="/" aria-label="What's My Location home">
-          <span class="brand-wordmark">what's my location<sup>®</sup></span>
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <div class="hero-inner">
+      <header class="site-nav">
+        <a class="brand" href="https://whatsmylocation.xyz.ci/" aria-label="What's My Location home">
+          what's my location<sup>&reg;</sup>
         </a>
-        <div class="nav-center">
-          <a href="#tool">Find location</a>
-          <a href="#api">API</a>
-          <a href="https://docs.whatsmylocation.xyz.ci/">Docs</a>
+        <nav class="nav-center" aria-label="Primary">
+          <a href="#explorer">Explorer</a>
+          <a href="#tools">Tools</a>
+          <a href="https://docs.whatsmylocation.xyz.ci/">API Docs</a>
           <a href="https://status.whatsmylocation.xyz.ci/">Status</a>
-        </div>
+        </nav>
         <div class="nav-right">
-          <a href="https://dash.whatsmylocation.xyz.ci/" id="navDashboard" class="nav-link-plain">Dashboard</a>
-          <a href="https://auth.whatsmylocation.xyz.ci/login" id="navLogin" class="nav-link-plain">Log in</a>
-          <a href="https://auth.whatsmylocation.xyz.ci/signup" id="navSignup" class="pill-cta">Get API key</a>
-        </div>
-      </nav>
-
-      <section class="hero">
-        <p class="eyebrow hero-anim">Your location, beautifully clear</p>
-        <h1 class="hero-anim d2">Find where <em>you are.</em></h1>
-        <p class="lead hero-anim d3">See your position on a map, your coordinates, IP, timezone, and network details — all in one place. Your precise location is only shared if you allow it.</p>
-        <div class="hero-actions hero-anim d4">
-          <button class="pill-cta pill-cta-lg" id="btnLocate" type="button">
-            <span id="btnLocateText">Find my location</span>
+          <a href="https://auth.whatsmylocation.xyz.ci/login" class="nav-text-link" id="navLogin">Log in</a>
+          <a href="https://auth.whatsmylocation.xyz.ci/signup" class="pill" id="navSignup">Sign up</a>
+          <a href="https://dash.whatsmylocation.xyz.ci/" class="pill" id="navDashboard" style="display:none;">Dashboard</a>
+          <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
           </button>
-          <button class="pill-cta pill-cta-lg pill-ghost" id="btnCopy" type="button">Copy details</button>
-          <a class="pill-cta pill-cta-lg pill-ghost" href="https://docs.whatsmylocation.xyz.ci/">View API docs</a>
         </div>
-        <div class="hero-meta hero-anim d4"><span class="dot-live" aria-hidden="true"></span><span id="liveClock">Loading local time...</span></div>
-      </section>
-    </div>
-  </div>
-  <div class="wrap" id="tool">
+      </header>
 
-    <div class="grid">
+      <div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
+        <a href="#explorer">Explorer</a>
+        <a href="#tools">Tools</a>
+        <a href="https://docs.whatsmylocation.xyz.ci/">API Docs</a>
+        <a href="https://status.whatsmylocation.xyz.ci/">Status</a>
+        <a href="https://captcha.whatsmylocation.xyz.ci/">Captcha</a>
+        <a href="https://auth.whatsmylocation.xyz.ci/login" id="mNavLogin">Log in</a>
+        <a href="https://dash.whatsmylocation.xyz.ci/" id="mNavDash" style="display:none;">Dashboard</a>
+      </div>
+
+      <main class="hero-content">
+        <div class="hero-kicker fade-rise">
+          <span class="dot-live" aria-hidden="true"></span>
+          <span>Live Coordinates &middot; IP &middot; Geolocation API v2.1</span>
+        </div>
+        <h1 class="hero-h1 fade-rise">Know exactly <em>where</em> you are.</h1>
+        <p class="hero-sub fade-rise delay-1">See your live map position, coordinates, IP address, solar time, and network details in one calm, private workspace — backed by a fast Cloudflare Worker API.</p>
+        <div class="hero-cta-row fade-rise delay-2">
+          <button class="pill pill-hero" id="btnHeroLocate" type="button">Find my location</button>
+          <a class="pill pill-hero pill-ghost" href="#explorer">Open map explorer</a>
+        </div>
+        <div class="hero-clock-row fade-rise delay-3">
+          <span id="liveClock"><span class="rainbow-spinner sm"></span></span>
+        </div>
+        <a class="scroll-cue fade-rise delay-3" href="#explorer">Scroll to explore &darr;</a>
+      </main>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div class="main-wrap" id="explorer">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Interactive Explorer</p>
+        <h2 class="section-title">Your live <em>location.</em></h2>
+      </div>
+      <div class="toolbar">
+        <button class="pill" id="btnLocate" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+          <span id="btnLocateText">Use precise GPS</span>
+        </button>
+        <button class="pill pill-ghost" id="btnWatch" type="button">Live track: Off</button>
+        <button class="pill pill-ghost" id="btnShare" type="button">Share link</button>
+        <button class="pill pill-ghost" id="btnCopy" type="button">Copy details</button>
+        <button class="pill pill-ghost" id="btnExportJson" type="button">JSON</button>
+      </div>
+    </div>
+
+    <div class="workspace-grid">
       <div class="card map-card">
         <div class="map-head">
-          <div class="map-head-left">
-            <span class="label">Your location</span>
-            <p class="address muted" id="addressText">Detecting your approximate location...</p>
+          <div>
+            <span class="map-label">Detected address</span>
+            <p class="address-text muted" id="addressText"><span class="rainbow-spinner"></span><span>Finding your position</span></p>
           </div>
-          <div class="coord-pill" id="coordPill">-- , --</div>
+          <button type="button" class="coord-pill" id="coordPill" title="Click to copy coordinates">-- , --</button>
+        </div>
+        <div class="layer-bar">
+          <div class="seg" role="tablist" aria-label="Map style">
+            <button type="button" data-layer="light" class="active">Light</button>
+            <button type="button" data-layer="streets">Streets</button>
+            <button type="button" data-layer="dark">Dark</button>
+            <button type="button" data-layer="sat">Satellite</button>
+          </div>
+          <span id="sharedNotice" style="font-size:12px;color:#64748b;display:none;">Viewing shared pin &middot; <a href="https://whatsmylocation.xyz.ci/#explorer" style="color:var(--ink);">Reset</a></span>
         </div>
         <div class="map-frame">
-          <div id="map" role="application" aria-label="Map showing your location"></div>
-          <div class="map-overlay" id="mapOverlay"><strong>Tip:</strong> Click "Use my precise location" for GPS accuracy.</div>
+          <div id="map" role="application" aria-label="Interactive location map"></div>
+          <div class="map-overlay" id="mapOverlay">Tip: Click <strong>Use precise GPS</strong> for street-level accuracy.</div>
         </div>
       </div>
 
       <div class="card details-card">
-        <div class="card-title-row">
-          <h2 class="card-title">Location details</h2>
-          <span class="status-badge" id="statusBadge"><span class="s-dot"></span><span id="statusText">Detecting</span></span>
-        </div>
-        <ul class="info-list">
-          <li class="info-row">
-            <span class="info-label"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M2 12h20M12 2a14 14 0 0 1 0 20M12 2a14 14 0 0 0 0 20"/></svg></span>IP address</span>
-            <span class="info-value mono" id="vIp">Detecting...</span>
-          </li>
-          <li class="info-row">
-            <span class="info-label"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>City / Region</span>
-            <span class="info-value" id="vCity">Detecting...</span>
-          </li>
-          <li class="info-row">
-            <span class="info-label"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span>Country</span>
-            <span class="info-value" id="vCountry">Detecting...</span>
-          </li>
-          <li class="info-row">
-            <span class="info-label"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></span>Timezone</span>
-            <span class="info-value" id="vTimezone">Detecting...</span>
-          </li>
-          <li class="info-row">
-            <span class="info-label"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.5 10 17l9-10"/></svg></span>Coordinates</span>
-            <span class="info-value mono" id="vCoords">Detecting...</span>
-          </li>
-          <li class="info-row">
-            <span class="info-label"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 20V4"/></svg></span>Accuracy</span>
-            <span class="info-value" id="vAccuracy">IP-based estimate</span>
-          </li>
-          <li class="info-row">
-            <span class="info-label"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg></span>Network / ISP</span>
-            <span class="info-value" id="vIsp">Detecting...</span>
-          </li>
-        </ul>
-        <div class="card-note">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <p><strong>Privacy note:</strong> Your approximate location is estimated from your IP address. Precise GPS coordinates are only read if you click the button and grant permission &mdash; nothing is stored on a server.</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid-secondary">
-      <div class="card mini-card">
-        <div class="mini-card-head">
-          <div class="mini-icon teal" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>
-          </div>
-          <div>
-            <h3>Local time</h3>
-            <p class="sub">Based on your timezone</p>
-          </div>
-        </div>
-        <p class="mini-big" id="vLocalTime">--:--:--</p>
-        <p class="mini-detail" id="vDate">Loading date...</p>
-      </div>
-
-      <div class="card mini-card">
-        <div class="mini-card-head">
-          <div class="mini-icon peach" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7v-5z"/><circle cx="7.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>
-          </div>
-          <div>
-            <h3>Connection</h3>
-            <p class="sub">Network &amp; IP details</p>
-          </div>
-        </div>
-        <p class="mini-big" id="vIpBig">--</p>
-        <p class="mini-detail" id="vConnDetail">Detecting your connection...</p>
-      </div>
-
-      <div class="card mini-card">
-        <div class="mini-card-head">
-          <div class="mini-icon slate" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8"/></svg>
-          </div>
-          <div>
-            <h3>Your device</h3>
-            <p class="sub">Browser &amp; platform</p>
-          </div>
-        </div>
-        <p class="mini-big" id="vBrowser" style="font-size:1.15rem;">--</p>
-        <p class="mini-detail" id="vDeviceDetail">Detecting device...</p>
-      </div>
-    </div>
-
-    <section class="card" id="api" style="margin-top:22px;padding:26px;">
-      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;">
         <div>
-          <p class="eyebrow" style="margin-bottom:10px;">For developers</p>
-          <h2 style="font-family:'Space Grotesk','DM Sans',sans-serif;font-size:1.6rem;line-height:1.2;margin:0 0 8px;color:#102628;letter-spacing:-0.01em;">Public location API</h2>
-          <p style="margin:0;color:#5f7478;max-width:720px;line-height:1.75;font-size:0.95rem;">Get your caller IP &amp; location as JSON, or look up any IP address. CORS-enabled. Private API keys required. Each request costs 300 credits.</p>
+          <div class="card-head">
+            <h3 class="card-title">Location details</h3>
+            <span class="status-badge" id="statusBadge"><span class="rainbow-spinner sm" id="statusSpin"></span><span class="s-dot" id="statusDot" style="display:none;"></span><span id="statusText">Detecting</span></span>
+          </div>
+          <ul class="info-list">
+            <li class="info-row">
+              <span class="info-label">IP address</span>
+              <span class="info-value mono muted" id="vIp"><span class="rainbow-spinner sm"></span></span>
+            </li>
+            <li class="info-row">
+              <span class="info-label">City &amp; region</span>
+              <span class="info-value muted" id="vCity"><span class="rainbow-spinner sm"></span></span>
+            </li>
+            <li class="info-row">
+              <span class="info-label">Country</span>
+              <span class="info-value muted" id="vCountry"><span class="rainbow-spinner sm"></span></span>
+            </li>
+            <li class="info-row">
+              <span class="info-label">Timezone</span>
+              <span class="info-value muted" id="vTimezone"><span class="rainbow-spinner sm"></span></span>
+            </li>
+            <li class="info-row">
+              <span class="info-label">Coordinates</span>
+              <span class="info-value mono muted" id="vCoords"><span class="rainbow-spinner sm"></span></span>
+            </li>
+            <li class="info-row">
+              <span class="info-label">Accuracy</span>
+              <span class="info-value" id="vAccuracy">IP estimate</span>
+            </li>
+            <li class="info-row">
+              <span class="info-label">Network / ISP</span>
+              <span class="info-value muted" id="vIsp"><span class="rainbow-spinner sm"></span></span>
+            </li>
+            <li class="info-row">
+              <span class="info-label">Cloudflare Edge</span>
+              <span class="info-value mono muted" id="vEdge"><span class="rainbow-spinner sm"></span></span>
+            </li>
+          </ul>
         </div>
-        <a class="btn btn-secondary" href="https://auth.whatsmylocation.xyz.ci/signup" style="text-decoration:none;margin-right:8px;">Get API key</a><a class="btn btn-secondary" href="https://docs.whatsmylocation.xyz.ci/" style="text-decoration:none;">Read the docs</a>
+        <div class="privacy-note">
+          <strong>Private by design.</strong> Approximate location comes from your IP. Precise GPS is only accessed when you click the button and allow it — never stored on a server.
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Metric Cards -->
+    <div class="triple-grid">
+      <div class="card">
+        <p class="eyebrow" style="margin:0;">Local &amp; Solar Time</p>
+        <div class="metric-big" id="vLocalTime">--:--:--</div>
+        <p class="metric-sub" id="vDate">&mdash;</p>
+        <div class="mini-pills">
+          <span class="tag" id="vUtcOffset">UTC</span>
+          <span class="tag" id="vSunTimes">Daylight estimate</span>
+        </div>
+      </div>
+      <div class="card">
+        <p class="eyebrow" style="margin:0;">Connection</p>
+        <div class="metric-big" id="vIpBig" style="font-size:32px;"><span class="rainbow-spinner"></span></div>
+        <p class="metric-sub" id="vConnDetail">Resolving network provider</p>
+        <div class="mini-pills">
+          <span class="tag" id="vIpVer">IP</span>
+          <span class="tag" id="vNetType">Online</span>
+        </div>
+      </div>
+      <div class="card">
+        <p class="eyebrow" style="margin:0;">Device &amp; Browser</p>
+        <div class="metric-big" id="vBrowser">&mdash;</div>
+        <p class="metric-sub" id="vDeviceDetail">&mdash;</p>
+        <div class="mini-pills">
+          <span class="tag" id="vScreen">Screen</span>
+          <span class="tag" id="vLang">Lang</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Utility Tools -->
+    <div class="section-head" id="tools" style="margin-top:46px;">
+      <div>
+        <p class="eyebrow">Built-in Utilities</p>
+        <h2 class="section-title">Measure &amp; <em>compare.</em></h2>
+      </div>
+    </div>
+    <div class="dual-grid">
+      <div class="card">
+        <h3 class="card-title">Distance calculator</h3>
+        <p style="font-size:14px;color:var(--muted);margin:8px 0 12px;">Measure great-circle distance and compass bearing from your current location to any coordinates or landmark.</p>
+        <div class="mini-pills" style="margin-top:0;">
+          <button type="button" class="copy-mini" data-preset="40.7128,-74.0060,New York">New York</button>
+          <button type="button" class="copy-mini" data-preset="51.5072,-0.1276,London">London</button>
+          <button type="button" class="copy-mini" data-preset="35.6762,139.6503,Tokyo">Tokyo</button>
+          <button type="button" class="copy-mini" data-preset="-33.8688,151.2093,Sydney">Sydney</button>
+          <button type="button" class="copy-mini" data-preset="48.8566,2.3522,Paris">Paris</button>
+        </div>
+        <div class="field-grid">
+          <input class="input" id="destLat" type="number" step="any" placeholder="Target latitude (e.g. 51.5072)">
+          <input class="input" id="destLon" type="number" step="any" placeholder="Target longitude (e.g. -0.1276)">
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button class="pill pill-sm" id="btnCalcDist" type="button">Calculate</button>
+          <button class="pill pill-ghost pill-sm" id="btnClearLine" type="button">Clear map line</button>
+        </div>
+        <div class="dist-result" id="distResult" style="display:none;">
+          <div>
+            <div class="dist-num" id="distKm">&mdash;</div>
+            <div style="font-size:12.5px;color:#64748b;" id="distMeta">&mdash;</div>
+          </div>
+          <div style="text-align:right;font-size:13px;color:var(--ink);font-weight:500;" id="distBearing">&mdash;</div>
+        </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px;">
-        <div style="background:#f7fafa;border:1px solid #e6ecec;border-radius:14px;padding:16px;min-width:0;">
-          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#6e8587;margin-bottom:8px;">Your location</div>
-          <code style="display:block;font-family:'Space Grotesk',ui-monospace,monospace;font-size:0.84rem;color:#1f4f52;word-break:break-word;line-height:1.6;">GET /api/v1/me</code>
-          <p style="margin:8px 0 0;font-size:0.8rem;color:#6b8082;line-height:1.65;">Returns the caller's IP and location.</p>
-        </div>
-        <div style="background:#f7fafa;border:1px solid #e6ecec;border-radius:14px;padding:16px;min-width:0;">
-          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#6e8587;margin-bottom:8px;">IP lookup</div>
-          <code style="display:block;font-family:'Space Grotesk',ui-monospace,monospace;font-size:0.84rem;color:#1f4f52;word-break:break-word;line-height:1.6;">GET /api/v1/lookup?ip=8.8.8.8</code>
-          <p style="margin:8px 0 0;font-size:0.8rem;color:#6b8082;line-height:1.65;">Look up any public IPv4/IPv6 address.</p>
-        </div>
-        <div style="background:#f7fafa;border:1px solid #e6ecec;border-radius:14px;padding:16px;min-width:0;">
-          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#6e8587;margin-bottom:8px;">Health</div>
-          <code style="display:block;font-family:'Space Grotesk',ui-monospace,monospace;font-size:0.84rem;color:#1f4f52;word-break:break-word;line-height:1.6;">GET /api/v1/health</code>
-          <p style="margin:8px 0 0;font-size:0.8rem;color:#6b8082;line-height:1.65;">Simple service health check.</p>
+      <div class="card">
+        <h3 class="card-title">Quick actions</h3>
+        <p style="font-size:14px;color:var(--muted);margin:8px 0 14px;">Open your detected coordinates in your favorite mapping service or copy ready-to-use formats.</p>
+        <div style="display:grid;gap:10px;">
+          <a class="pill pill-ghost" id="linkOsm" href="https://www.openstreetmap.org/" target="_blank" rel="noopener" style="justify-content:space-between;">
+            <span>Open in OpenStreetMap</span><span>&nearr;</span>
+          </a>
+          <a class="pill pill-ghost" id="linkGmaps" href="https://maps.google.com/" target="_blank" rel="noopener" style="justify-content:space-between;">
+            <span>Open in Google Maps</span><span>&nearr;</span>
+          </a>
+          <a class="pill pill-ghost" id="linkApple" href="https://maps.apple.com/" target="_blank" rel="noopener" style="justify-content:space-between;">
+            <span>Open in Apple Maps</span><span>&nearr;</span>
+          </a>
+          <button class="pill" id="btnCopyGeoJson" type="button" style="justify-content:space-between;">
+            <span>Copy as GeoJSON Point</span><span>&#x2398;</span>
+          </button>
         </div>
       </div>
+    </div>
 
-      <div style="background:#132a2e;border-radius:14px;padding:18px 18px 16px;overflow:auto;border:1px solid #1d3b40;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
-          <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#8fb3b0;">Try it</div>
-          <button id="btnTryApi" type="button" style="appearance:none;border:1px solid #3a6165;background:transparent;color:#d7ecea;font-family:inherit;font-size:0.8rem;font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer;">Run request</button>
+    <!-- API Showcase -->
+    <section class="api-section" id="api">
+      <div>
+        <p class="eyebrow">Developer API v2.1</p>
+        <h2>Geolocation as a <em>single call.</em></h2>
+        <p>Powered by Cloudflare Workers + KV with multi-provider IP fallback, batch lookups (up to 10 IPs), free distance &amp; IP utilities, and private dashboard API keys.</p>
+        <div class="api-features">
+          <span class="api-chip">2,500 free signup credits</span>
+          <span class="api-chip">300 credits / lookup</span>
+          <span class="api-chip">v1 &amp; v2 routes</span>
+          <span class="api-chip">CORS enabled</span>
+          <span class="api-chip">No local server</span>
         </div>
-        <div style="font-family:'Space Grotesk',ui-monospace,monospace;font-size:0.8rem;color:#9fc5c1;margin-bottom:10px;">$ curl https://whatsmylocation.xyz.ci/api/v1/me</div>
-        <pre id="apiPreview" style="margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.78rem;line-height:1.75;color:#d9eeeb;white-space:pre-wrap;word-break:break-word;min-height:72px;">Click "Run request" to see a live response.</pre>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a class="pill" href="https://auth.whatsmylocation.xyz.ci/signup" style="background:#fff;color:#000;border-color:#fff;">Get API key</a>
+          <a class="pill pill-ghost" href="https://docs.whatsmylocation.xyz.ci/" style="background:transparent;color:#fff;border-color:rgba(255,255,255,0.28);">Read docs</a>
+        </div>
       </div>
-      <p style="margin:14px 0 0;font-size:0.78rem;color:#74898b;line-height:1.7;">CORS is enabled. Location endpoints require a private API key. Responses are JSON. See the <a href="https://docs.whatsmylocation.xyz.ci/" style="color:#0f766e;text-decoration:none;font-weight:600;">full API docs</a> for details.</p>
+      <div class="code-shell">
+        <div class="code-top">
+          <div class="lang-tabs" role="tablist">
+            <button type="button" class="active" data-lang="curl">cURL</button>
+            <button type="button" data-lang="js">JavaScript</button>
+            <button type="button" data-lang="py">Python</button>
+          </div>
+          <button type="button" class="copy-mini" id="btnCopySnippet" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.18);color:#e2e8f0;">Copy</button>
+        </div>
+        <pre id="apiSnippet"></pre>
+      </div>
     </section>
 
     <footer>
-      <div>&copy; <span id="year"></span> whatsmylocation.xyz.ci <span style="color:#a0b2b3;">&middot;</span> <span style="color:#8a9c9e;">Your location stays in your browser.</span></div>
-      <div class="foot-right">
-        <a href="https://api.whatsmylocation.xyz.ci/" style="color:#0f766e;text-decoration:none;">API</a>
-        <a href="https://docs.whatsmylocation.xyz.ci/" style="color:#0f766e;text-decoration:none;">Docs</a>
-        <a href="https://status.whatsmylocation.xyz.ci/" style="color:#0f766e;text-decoration:none;">Status</a><a href="https://privacy.whatsmylocation.xyz.ci/" style="color:#0f766e;text-decoration:none;">Privacy</a>
-        <a href="https://terms.whatsmylocation.xyz.ci/" style="color:#0f766e;text-decoration:none;">Terms</a>
-        <span id="footTz">Timezone: --</span>
-        <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">Map data &copy; OpenStreetMap</a>
+      <div>&copy; 2027 whatsmylocation.xyz.ci &middot; <span id="footTz">Local time</span></div>
+      <div class="foot-links">
+        <a href="https://docs.whatsmylocation.xyz.ci/">API Docs</a>
+        <a href="https://dash.whatsmylocation.xyz.ci/">Dashboard</a>
+        <a href="https://status.whatsmylocation.xyz.ci/">Status</a>
+        <a href="https://captcha.whatsmylocation.xyz.ci/">Captcha</a>
+        <a href="https://privacy.whatsmylocation.xyz.ci/">Privacy</a>
+        <a href="https://terms.whatsmylocation.xyz.ci/">Terms</a>
       </div>
     </footer>
   </div>
@@ -760,38 +1130,44 @@
   <script>
     window.WML_API_BASE = 'https://whatsmylocation-api.try-use.workers.dev';
     (function () {
-      'use strict';
+      var API_BASE = window.WML_API_BASE;
+      var el = function (id) { return document.getElementById(id); };
 
-      // --- State ---
+      // Nav logged-in toggle
+      try {
+        var loggedIn = document.cookie.indexOf('wml_logged_in=1') !== -1;
+        if (loggedIn) {
+          if (el('navLogin')) el('navLogin').style.display = 'none';
+          if (el('navSignup')) el('navSignup').style.display = 'none';
+          if (el('navDashboard')) el('navDashboard').style.display = '';
+          if (el('mNavLogin')) el('mNavLogin').style.display = 'none';
+          if (el('mNavDash')) el('mNavDash').style.display = '';
+        }
+      } catch (e) {}
+
+      // Mobile drawer
+      var menuToggle = el('menuToggle');
+      var mobileDrawer = el('mobileDrawer');
+      if (menuToggle && mobileDrawer) {
+        menuToggle.addEventListener('click', function () {
+          var open = mobileDrawer.classList.toggle('open');
+          menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        mobileDrawer.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', function () {
+            mobileDrawer.classList.remove('open');
+            menuToggle.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
       var state = {
-        lat: null,
-        lon: null,
-        accuracy: null,
-        accuracyType: 'ip', // 'ip' | 'gps'
-        ip: null,
-        city: null,
-        region: null,
-        country: null,
-        countryCode: null,
-        postal: null,
-        timezone: null,
-        isp: null,
-        org: null,
-        address: null
+        lat: null, lon: null, accuracy: null, accuracyType: 'ip',
+        ip: null, city: null, region: null, country: null, countryCode: null,
+        postal: null, timezone: null, isp: null, org: null, asn: null,
+        address: null, edge: null, watchId: null, distLine: null, destMarker: null
       };
 
-      // --- Elements ---
-      var el = function (id) { return document.getElementById(id); };
-      var addressText = el('addressText');
-      var coordPill = el('coordPill');
-      var statusBadge = el('statusBadge');
-      var statusText = el('statusText');
-      var mapOverlay = el('mapOverlay');
-      var btnLocate = el('btnLocate');
-      var btnLocateText = el('btnLocateText');
-      var btnCopy = el('btnCopy');
-
-      // --- Helpers ---
       function showToast(msg) {
         var t = el('toast');
         t.textContent = msg;
@@ -800,135 +1176,193 @@
         showToast._timer = setTimeout(function () { t.classList.remove('show'); }, 2600);
       }
 
-      function setStatus(kind, text) {
-        statusBadge.className = 'status-badge ' + (kind || '');
-        statusText.textContent = text;
+      function copyText(text, label) {
+        function fallback() {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast(label || 'Copied.'); }
+          catch (e) { showToast('Could not copy automatically.'); }
+          document.body.removeChild(ta);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { showToast(label || 'Copied.'); }).catch(fallback);
+        } else { fallback(); }
+      }
+
+      function setStatus(kind, text, loading) {
+        el('statusBadge').className = 'status-badge ' + (kind || '');
+        el('statusText').textContent = text;
+        el('statusSpin').style.display = loading ? 'inline-block' : 'none';
+        el('statusDot').style.display = loading ? 'none' : 'inline-block';
       }
 
       function fmtCoord(n, pos, neg) {
-        var dir = n >= 0 ? pos : neg;
-        return Math.abs(n).toFixed(5) + '\u00B0 ' + dir;
+        return Math.abs(n).toFixed(5) + '\u00B0 ' + (n >= 0 ? pos : neg);
       }
-
-      function coordsString(lat, lon) {
-        return fmtCoord(lat, 'N', 'S') + ', ' + fmtCoord(lon, 'E', 'W');
-      }
-
-      function updateCoordDisplay() {
-        if (state.lat == null || state.lon == null) return;
-        var s = coordsString(state.lat, state.lon);
-        coordPill.textContent = s;
-        el('vCoords').textContent = state.lat.toFixed(5) + ', ' + state.lon.toFixed(5);
-        el('vCoords').classList.remove('muted');
-      }
-
-      function setAddress(text, muted) {
-        addressText.textContent = text;
-        addressText.classList.toggle('muted', !!muted);
-      }
-
       function escapeHtml(s) {
-        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      // --- Map ---
+      // Map setup with layers
       var map = L.map('map', { zoomControl: true, attributionControl: true }).setView([20, 0], 2);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-      }).addTo(map);
+      var layers = {
+        light: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' }),
+        streets: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }),
+        dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' }),
+        sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '&copy; Esri' })
+      };
+      var activeLayer = layers.light.addTo(map);
+      document.querySelectorAll('[data-layer]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-layer');
+          if (!layers[key]) return;
+          document.querySelectorAll('[data-layer]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          map.removeLayer(activeLayer);
+          activeLayer = layers[key].addTo(map);
+        });
+      });
 
       var marker = null;
       var accuracyCircle = null;
-
       function placeMarker(lat, lon, accuracy, type) {
         var latlng = [lat, lon];
-        var zoom = type === 'gps' ? (accuracy < 100 ? 16 : accuracy < 1000 ? 14 : 12) : 11;
-
+        var zoom = type === 'gps' ? (accuracy < 100 ? 16 : accuracy < 1000 ? 14 : 12) : (type === 'shared' ? 13 : 11);
         if (!marker) {
           var icon = L.divIcon({
             className: '',
-            html: '<div style="width:18px;height:18px;background:#0f766e;border:3px solid #fff;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,0.3);"></div><div style="width:18px;height:18px;background:rgba(15,118,110,0.25);border-radius:50%;position:absolute;top:0;left:0;transform:scale(2.4);"></div>',
-            iconSize: [18, 18],
-            iconAnchor: [9, 9]
+            html: '<div style="width:18px;height:18px;background:#0f172a;border:3px solid #fff;border-radius:50%;box-shadow:0 4px 14px rgba(15,23,42,0.4);"></div><div style="width:18px;height:18px;background:rgba(15,23,42,0.2);border-radius:50%;position:absolute;top:0;left:0;transform:scale(2.4);"></div>',
+            iconSize: [18, 18], iconAnchor: [9, 9]
           });
           marker = L.marker(latlng, { icon: icon }).addTo(map);
-        } else {
-          marker.setLatLng(latlng);
-        }
+        } else { marker.setLatLng(latlng); }
 
         if (accuracyCircle) { map.removeLayer(accuracyCircle); accuracyCircle = null; }
         if (accuracy && accuracy > 0) {
           accuracyCircle = L.circle(latlng, {
-            radius: accuracy,
-            color: '#0f766e',
-            weight: 1.5,
-            fillColor: '#0f766e',
-            fillOpacity: 0.08,
-            opacity: 0.35
+            radius: accuracy, color: '#0f172a', weight: 1.5, fillColor: '#0f172a', fillOpacity: 0.08, opacity: 0.35
           }).addTo(map);
         }
-
         map.setView(latlng, zoom, { animate: true });
+        updateMapLinks(lat, lon);
+        updateSolarEstimate(lat, lon);
       }
 
-      // --- Clock ---
+      function updateMapLinks(lat, lon) {
+        var a = lat.toFixed(6), b = lon.toFixed(6);
+        el('linkOsm').href = 'https://www.openstreetmap.org/?mlat=' + a + '&mlon=' + b + '#map=15/' + a + '/' + b;
+        el('linkGmaps').href = 'https://www.google.com/maps/search/?api=1&query=' + a + ',' + b;
+        el('linkApple').href = 'https://maps.apple.com/?ll=' + a + ',' + b + '&q=My+Location';
+      }
+
+      function updateCoordDisplay() {
+        if (state.lat == null || state.lon == null) return;
+        el('coordPill').textContent = fmtCoord(state.lat, 'N', 'S') + ', ' + fmtCoord(state.lon, 'E', 'W');
+        el('vCoords').innerHTML = escapeHtml(state.lat.toFixed(5) + ', ' + state.lon.toFixed(5)) + ' <button class="copy-mini" id="copyCoordsMini" type="button">Copy</button>';
+        el('vCoords').classList.remove('muted');
+        var b = el('copyCoordsMini');
+        if (b) b.addEventListener('click', function () { copyText(state.lat.toFixed(6) + ', ' + state.lon.toFixed(6), 'Coordinates copied.'); });
+      }
+      el('coordPill').addEventListener('click', function () {
+        if (state.lat != null && state.lon != null) copyText(state.lat.toFixed(6) + ', ' + state.lon.toFixed(6), 'Coordinates copied.');
+      });
+
+      function setAddress(text, muted) {
+        el('addressText').innerHTML = escapeHtml(text);
+        el('addressText').classList.toggle('muted', !!muted);
+      }
+
+      // Simple approximate sunrise/sunset calculator (NOAA-lite)
+      function updateSolarEstimate(lat, lon) {
+        try {
+          var now = new Date();
+          var start = new Date(now.getFullYear(), 0, 0);
+          var day = Math.floor((now - start) / 86400000);
+          var rad = Math.PI / 180;
+          var decl = -23.44 * Math.cos(rad * (360 / 365) * (day + 10));
+          var latR = lat * rad, declR = decl * rad;
+          var cosH = (Math.cos(90.833 * rad) / (Math.cos(latR) * Math.cos(declR))) - Math.tan(latR) * Math.tan(declR);
+          if (cosH > 1) { el('vSunTimes').textContent = 'Polar night'; return; }
+          if (cosH < -1) { el('vSunTimes').textContent = 'Midnight sun'; return; }
+          var ha = Math.acos(cosH) / rad; // degrees
+          var noonUtcMin = 720 - 4 * lon;
+          var riseUtc = noonUtcMin - 4 * ha;
+          var setUtc = noonUtcMin + 4 * ha;
+          var tz = state.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+          var base = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+          var fmt = function (min) {
+            return new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(base + min * 60000));
+          };
+          el('vSunTimes').textContent = 'Rise ' + fmt(riseUtc) + ' \u00B7 Set ' + fmt(setUtc);
+        } catch (e) {}
+      }
+
+      // Live Clock
       function tickClock() {
         var tz = state.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
         var now = new Date();
         try {
-          var timeStr = new Intl.DateTimeFormat('en-US', {
-            timeZone: tz, hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true
-          }).format(now);
-          var dateStr = new Intl.DateTimeFormat('en-US', {
-            timeZone: tz, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-          }).format(now);
+          var timeStr = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).format(now);
+          var dateStr = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(now);
+          var offsetPart = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(now).find(function (p) { return p.type === 'timeZoneName'; });
           el('vLocalTime').textContent = timeStr;
           el('vDate').textContent = dateStr;
-          el('liveClock').textContent = timeStr + ' (' + tz.replace(/_/g, ' ') + ')';
+          el('vUtcOffset').textContent = (offsetPart ? offsetPart.value : tz);
+          el('liveClock').textContent = timeStr + ' \u00B7 ' + tz.replace(/_/g, ' ');
         } catch (e) {
           el('vLocalTime').textContent = now.toLocaleTimeString();
-          el('vDate').textContent = now.toLocaleDateString(undefined, { weekday:'long', year:'numeric', month:'long', day:'numeric' });
           el('liveClock').textContent = now.toLocaleTimeString();
         }
       }
       setInterval(tickClock, 1000);
       tickClock();
 
-      // --- Device info ---
+      // Device detection
       function detectDevice() {
         var ua = navigator.userAgent;
-        var browser = 'Unknown browser';
-        var bver = '';
-        var m;
+        var browser = 'Browser';
+        if (/Edg\//.test(ua)) browser = 'Edge';
+        else if (/OPR\//.test(ua)) browser = 'Opera';
+        else if (/Chrome\//.test(ua) && !/Edg\//.test(ua)) browser = 'Chrome';
+        else if (/Firefox\//.test(ua)) browser = 'Firefox';
+        else if (/Safari\//.test(ua) && !/Chrome/.test(ua)) browser = 'Safari';
 
-        if ((m = ua.match(/Edg\/([\d.]+)/))) { browser = 'Microsoft Edge'; bver = m[1]; }
-        else if ((m = ua.match(/OPR\/([\d.]+)/))) { browser = 'Opera'; bver = m[1]; }
-        else if ((m = ua.match(/Chrome\/([\d.]+)/)) && !/Edg\//.test(ua)) { browser = 'Chrome'; bver = m[1]; }
-        else if ((m = ua.match(/Firefox\/([\d.]+)/))) { browser = 'Firefox'; bver = m[1]; }
-        else if ((m = ua.match(/Version\/([\d.]+).*Safari/)) && !/Chrome/.test(ua)) { browser = 'Safari'; bver = m[1]; }
-
-        var os = 'Unknown OS';
-        if (/Windows NT 10/.test(ua)) os = 'Windows 10/11';
-        else if (/Windows/.test(ua)) os = 'Windows';
-        else if (/Mac OS X ([\d_]+)/.test(ua)) os = 'macOS ' + RegExp.$1.replace(/_/g, '.');
-        else if (/Android ([\d.]+)/.test(ua)) os = 'Android ' + RegExp.$1;
-        else if (/iPhone|iPad|iPod/.test(ua)) { var im = ua.match(/OS ([\d_]+)/); os = 'iOS' + (im ? ' ' + im[1].replace(/_/g,'.') : ''); }
+        var os = 'Device';
+        if (/Windows NT 10/.test(ua)) os = 'Windows';
+        else if (/Mac OS X/.test(ua)) os = 'macOS';
+        else if (/Android/.test(ua)) os = 'Android';
+        else if (/iPhone|iPad|iPod/.test(ua)) os = 'iOS';
         else if (/Linux/.test(ua)) os = 'Linux';
         else if (/CrOS/.test(ua)) os = 'ChromeOS';
 
-        var platform = (navigator.platform && navigator.platform !== 'undefined') ? navigator.platform : os;
-        var lang = navigator.language || (navigator.languages && navigator.languages[0]) || 'Unknown';
-        var screenStr = window.screen.width + ' \u00D7 ' + window.screen.height;
-
         el('vBrowser').textContent = browser;
-        var detail = os;
-        if (lang) detail += ' \u00B7 ' + lang;
-        detail += ' \u00B7 ' + screenStr;
-        el('vDeviceDetail').textContent = detail;
+        el('vDeviceDetail').textContent = os + (navigator.hardwareConcurrency ? ' \u00B7 ' + navigator.hardwareConcurrency + ' cores' : '');
+        el('vScreen').textContent = window.screen.width + '\u00D7' + window.screen.height + (window.devicePixelRatio > 1 ? ' @' + window.devicePixelRatio.toFixed(0) + 'x' : '');
+        el('vLang').textContent = navigator.language || 'en';
+        var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        el('vNetType').textContent = navigator.onLine ? (conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : 'Online') : 'Offline';
       }
       detectDevice();
-      // --- IP-based lookup ---
+
+      // Cloudflare Edge info (free /api/v1/ip endpoint)
+      fetch(API_BASE + '/api/v1/ip', { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.success) {
+            state.edge = d.edge || null;
+            var edgeStr = (d.edge && d.edge.colo) ? (d.edge.colo + (d.edge.country ? ' \u00B7 ' + d.edge.country : '')) : 'Connected';
+            el('vEdge').textContent = edgeStr;
+            el('vEdge').classList.remove('muted');
+            if (d.version) el('vIpVer').textContent = d.version;
+          } else { throw new Error('no'); }
+        })
+        .catch(function () { el('vEdge').textContent = 'Unavailable'; });
+
+      // IP location
       function applyIpData(d) {
         state.ip = d.ip || state.ip;
         state.city = d.city || state.city;
@@ -937,326 +1371,309 @@
         state.countryCode = d.country_code || state.countryCode;
         state.postal = d.postal || state.postal;
         state.timezone = (d.timezone && d.timezone.id) ? d.timezone.id : (d.timezone || state.timezone);
-        state.isp = (d.connection && d.connection.isp) ? d.connection.isp : (d.connection && d.connection.org) ? d.connection.org : (d.isp || state.isp);
+        state.isp = (d.connection && d.connection.isp) ? d.connection.isp : (d.isp || state.isp);
         state.org = (d.connection && d.connection.org) ? d.connection.org : state.org;
+        state.asn = (d.connection && d.connection.asn) ? d.connection.asn : state.asn;
 
-        // Only set coords from IP if we don't have GPS
-        if (state.accuracyType !== 'gps' && typeof d.latitude === 'number' && typeof d.longitude === 'number') {
-          state.lat = d.latitude;
-          state.lon = d.longitude;
+        if (state.accuracyType !== 'gps' && state.accuracyType !== 'shared' && typeof d.latitude === 'number' && typeof d.longitude === 'number') {
+          state.lat = d.latitude; state.lon = d.longitude;
         }
-
-        // Update UI
         if (state.ip) {
-          el('vIp').textContent = state.ip;
+          el('vIp').innerHTML = escapeHtml(state.ip) + ' <button class="copy-mini" id="copyIpMini" type="button">Copy</button>';
           el('vIp').classList.remove('muted');
           el('vIpBig').textContent = state.ip;
+          el('vIpVer').textContent = state.ip.indexOf(':') !== -1 ? 'IPv6' : 'IPv4';
+          var bip = el('copyIpMini');
+          if (bip) bip.addEventListener('click', function () { copyText(state.ip, 'IP copied.'); });
         }
-
-        var cityParts = [];
-        if (state.city) cityParts.push(state.city);
-        if (state.region && state.region !== state.city) cityParts.push(state.region);
-        if (state.postal) cityParts.push(state.postal);
+        var cityParts = [state.city, state.region !== state.city ? state.region : null, state.postal].filter(Boolean);
         el('vCity').textContent = cityParts.length ? cityParts.join(', ') : 'Unavailable';
-        if (!cityParts.length) el('vCity').classList.add('muted'); else el('vCity').classList.remove('muted');
+        el('vCity').classList.toggle('muted', !cityParts.length);
 
         var countryStr = state.country || 'Unavailable';
         if (state.countryCode && state.country) countryStr = state.country + ' (' + state.countryCode + ')';
         el('vCountry').textContent = countryStr;
+        el('vCountry').classList.toggle('muted', !state.country);
 
         if (state.timezone) {
           el('vTimezone').textContent = state.timezone.replace(/_/g, ' ');
           el('vTimezone').classList.remove('muted');
           el('footTz').textContent = 'Timezone: ' + state.timezone;
         }
-
-        if (state.isp) {
-          el('vIsp').textContent = state.isp;
-          el('vIsp').classList.remove('muted');
-        } else {
-          el('vIsp').textContent = 'Unavailable';
-          el('vIsp').classList.add('muted');
-        }
-
-        var connDetail = [];
-        if (state.isp) connDetail.push('<span>' + escapeHtml(state.isp) + '</span>');
-        if (state.org && state.org !== state.isp) connDetail.push(escapeHtml(state.org));
-        if (state.country) connDetail.push(escapeHtml(state.country));
-        el('vConnDetail').innerHTML = connDetail.length ? connDetail.join(' &middot; ') : 'Connection details unavailable';
+        el('vIsp').textContent = state.isp || 'Unavailable';
+        el('vIsp').classList.toggle('muted', !state.isp);
+        el('vConnDetail').textContent = [state.isp, state.asn ? 'AS' + String(state.asn).replace(/^AS/i, '') : null].filter(Boolean).join(' \u00B7 ') || 'Network details unavailable';
 
         updateCoordDisplay();
         tickClock();
 
-        // Address line
-        if (state.accuracyType !== 'gps') {
-          var addrParts = [];
-          if (state.city) addrParts.push(state.city);
-          if (state.region && state.region !== state.city) addrParts.push(state.region);
-          if (state.country) addrParts.push(state.country);
+        if (state.accuracyType !== 'gps' && state.accuracyType !== 'shared') {
+          var addrParts = [state.city, state.region !== state.city ? state.region : null, state.country].filter(Boolean);
           setAddress(addrParts.length ? addrParts.join(', ') : 'Location unavailable', !addrParts.length);
-          if (state.lat != null && state.lon != null) {
-            placeMarker(state.lat, state.lon, 5000, 'ip');
-          }
-          setStatus('ok', 'IP-based location');
-          el('vAccuracy').textContent = 'Approximate (based on IP)';
-          el('vAccuracy').classList.remove('mono');
+          if (state.lat != null && state.lon != null) placeMarker(state.lat, state.lon, 5000, 'ip');
+          setStatus('ok', 'IP estimate', false);
+          el('vAccuracy').textContent = 'Approximate (IP)';
         }
       }
 
       function fetchIpLocation() {
-        setStatus('', 'Detecting...');
-        // Primary: ipwho.is (free, HTTPS, CORS-friendly, no key)
+        setStatus('', 'Detecting', true);
         return fetch('https://ipwho.is/', { cache: 'no-store' })
-          .then(function (r) { if (!r.ok) throw new Error('IP lookup failed'); return r.json(); })
-          .then(function (d) {
-            if (d && d.success === false) throw new Error(d.message || 'IP lookup failed');
-            applyIpData(d);
-            return d;
-          })
+          .then(function (r) { if (!r.ok) throw new Error('fail'); return r.json(); })
+          .then(function (d) { if (!d || d.success === false) throw new Error('fail'); applyIpData(d); })
           .catch(function () {
-            // Fallback: ipapi.co
             return fetch('https://ipapi.co/json/', { cache: 'no-store' })
-              .then(function (r) { if (!r.ok) throw new Error('Fallback failed'); return r.json(); })
+              .then(function (r) { if (!r.ok) throw new Error('fail'); return r.json(); })
               .then(function (d) {
-                if (d && d.error) throw new Error(d.reason || 'Fallback failed');
-                // normalize ipapi.co shape
+                if (!d || d.error) throw new Error('fail');
                 applyIpData({
-                  ip: d.ip,
-                  city: d.city,
-                  region: d.region,
-                  country: d.country_name,
-                  country_code: d.country_code,
-                  postal: d.postal,
-                  latitude: d.latitude,
-                  longitude: d.longitude,
-                  timezone: { id: d.timezone },
-                  connection: { isp: d.org, org: d.org }
+                  ip: d.ip, city: d.city, region: d.region, country: d.country_name, country_code: d.country_code,
+                  postal: d.postal, latitude: d.latitude, longitude: d.longitude,
+                  timezone: { id: d.timezone }, connection: { isp: d.org, org: d.org, asn: d.asn }
                 });
               });
           })
           .catch(function () {
-            setStatus('err', 'Unavailable');
-            setAddress('Could not detect your location automatically.', true);
+            setStatus('err', 'Unavailable', false);
+            setAddress('Could not detect location automatically.', true);
             el('vIp').textContent = 'Unavailable';
-            el('vIp').classList.add('muted');
-            el('vCity').textContent = 'Unavailable';
-            el('vCity').classList.add('muted');
-            el('vCountry').textContent = 'Unavailable';
-            el('vCountry').classList.add('muted');
-            el('vCoords').textContent = 'Unavailable';
-            el('vCoords').classList.add('muted');
-            el('vIsp').textContent = 'Unavailable';
-            el('vIsp').classList.add('muted');
             el('vIpBig').textContent = '--';
-            el('vConnDetail').textContent = 'Could not fetch connection details.';
-            // keep the local timezone clock working
+            el('vCity').textContent = 'Unavailable';
+            el('vCountry').textContent = 'Unavailable';
+            el('vCoords').textContent = 'Unavailable';
+            el('vIsp').textContent = 'Unavailable';
             state.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
             el('vTimezone').textContent = state.timezone.replace(/_/g, ' ');
-            el('footTz').textContent = 'Timezone: ' + state.timezone;
             tickClock();
           });
       }
 
-      // --- Reverse geocode (Nominatim) ---
       function reverseGeocode(lat, lon) {
-        var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon) + '&zoom=18&addressdetails=1';
-        return fetch(url, { headers: { 'Accept': 'application/json' } })
-          .then(function (r) { if (!r.ok) throw new Error('geocode failed'); return r.json(); })
+        return fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon) + '&zoom=18&addressdetails=1')
+          .then(function (r) { if (!r.ok) throw new Error('fail'); return r.json(); })
           .then(function (d) {
             if (d && d.display_name) {
-              // build a friendly short address
               var a = d.address || {};
-              var parts = [];
-              var line1 = a.road || a.pedestrian || a.neighbourhood || a.suburb || a.hamlet || '';
+              var line1 = a.road || a.pedestrian || a.neighbourhood || a.suburb || '';
               if (a.house_number && line1) line1 = a.house_number + ' ' + line1;
-              if (line1) parts.push(line1);
-              var locality = a.city || a.town || a.village || a.municipality || a.county || '';
-              if (locality) parts.push(locality);
-              var region = a.state || a.region || '';
-              if (region && region !== locality) parts.push(region);
-              var country = a.country || '';
-              if (country) parts.push(country);
+              var locality = a.city || a.town || a.village || a.municipality || '';
+              var parts = [line1, locality, a.state !== locality ? a.state : '', a.country].filter(Boolean);
               state.address = parts.length ? parts.join(', ') : d.display_name;
               setAddress(state.address, false);
-              return state.address;
             }
           })
-          .catch(function () {
-            // keep whatever address we have
-            if (!state.address) {
-              var fallback = [];
-              if (state.city) fallback.push(state.city);
-              if (state.region) fallback.push(state.region);
-              if (state.country) fallback.push(state.country);
-              if (fallback.length) setAddress(fallback.join(', '), false);
-            }
-          });
+          .catch(function () {});
       }
 
-      // --- Precise geolocation ---
-      function locatePrecise() {
-        if (!navigator.geolocation) {
-          showToast('Geolocation is not supported by your browser.');
-          return;
+      // Check shared pin in URL hash (#pin=lat,lon)
+      if (location.hash && location.hash.indexOf('pin=') !== -1) {
+        var mPin = location.hash.match(/pin=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+        if (mPin) {
+          var sLat = parseFloat(mPin[1]), sLon = parseFloat(mPin[2]);
+          if (Math.abs(sLat) <= 90 && Math.abs(sLon) <= 180) {
+            state.lat = sLat; state.lon = sLon; state.accuracyType = 'shared';
+            el('sharedNotice').style.display = 'inline';
+            updateCoordDisplay();
+            placeMarker(sLat, sLon, 150, 'shared');
+            setAddress('Shared pin location', false);
+            setStatus('ok', 'Shared pin', false);
+            el('vAccuracy').textContent = 'Shared coordinates';
+            reverseGeocode(sLat, sLon);
+          }
         }
-        btnLocate.disabled = true;
-        btnLocateText.textContent = 'Locating...';
-        setStatus('', 'Requesting permission...');
+      }
 
+      function applyGpsPosition(pos) {
+        state.lat = pos.coords.latitude;
+        state.lon = pos.coords.longitude;
+        state.accuracy = pos.coords.accuracy;
+        state.accuracyType = 'gps';
+        el('sharedNotice').style.display = 'none';
+        updateCoordDisplay();
+        placeMarker(state.lat, state.lon, state.accuracy, 'gps');
+        var accText = state.accuracy < 1000 ? Math.round(state.accuracy) + ' m' : (state.accuracy / 1000).toFixed(2) + ' km';
+        el('vAccuracy').textContent = 'GPS \u00B1 ' + accText;
+        el('mapOverlay').innerHTML = '<strong>Precise GPS</strong> &middot; accurate to ~' + escapeHtml(accText);
+        setStatus('ok', 'Precise GPS', false);
+        setAddress('Looking up street address...', true);
+        reverseGeocode(state.lat, state.lon);
+      }
+
+      function locatePrecise(scroll) {
+        if (scroll) el('explorer').scrollIntoView({ behavior: 'smooth' });
+        if (!navigator.geolocation) { showToast('Geolocation is not supported by this browser.'); return; }
+        el('btnLocate').disabled = true;
+        el('btnLocateText').textContent = 'Locating...';
+        setStatus('', 'Requesting GPS', true);
         navigator.geolocation.getCurrentPosition(
           function (pos) {
-            var lat = pos.coords.latitude;
-            var lon = pos.coords.longitude;
-            var acc = pos.coords.accuracy; // meters
-            state.lat = lat;
-            state.lon = lon;
-            state.accuracy = acc;
-            state.accuracyType = 'gps';
-
-            updateCoordDisplay();
-            placeMarker(lat, lon, acc, 'gps');
-
-            var accText = acc < 1000 ? Math.round(acc) + ' meters' : (acc / 1000).toFixed(2) + ' km';
-            el('vAccuracy').textContent = 'GPS \u00B1 ' + accText;
-            el('vAccuracy').classList.remove('muted');
-
-            mapOverlay.innerHTML = '<strong>Precise location</strong> &middot; accurate to about ' + escapeHtml(accText) + '.';
-
-            setStatus('ok', 'Precise location');
-            setAddress('Looking up address...', true);
-            reverseGeocode(lat, lon);
-
-            btnLocate.disabled = false;
-            btnLocateText.textContent = 'Update my location';
-            showToast('Precise location found.');
+            applyGpsPosition(pos);
+            el('btnLocate').disabled = false;
+            el('btnLocateText').textContent = 'Update GPS';
+            showToast('Precise location updated.');
           },
           function (err) {
-            btnLocate.disabled = false;
-            btnLocateText.textContent = 'Use my precise location';
-            var msg = 'Could not get your precise location.';
-            if (err && err.code === 1) msg = 'Location permission was denied. You can allow it in your browser settings.';
-            else if (err && err.code === 2) msg = 'Your location could not be determined right now.';
-            else if (err && err.code === 3) msg = 'Location request timed out. Please try again.';
+            el('btnLocate').disabled = false;
+            el('btnLocateText').textContent = 'Use precise GPS';
+            var msg = 'Could not get precise location.';
+            if (err && err.code === 1) msg = 'Location permission denied.';
+            else if (err && err.code === 3) msg = 'Location request timed out.';
             showToast(msg);
-            // revert status to IP-based if we have IP data
-            if (state.ip) {
-              setStatus('ok', 'IP-based location');
-            } else {
-              setStatus('warn', 'Permission needed');
-            }
+            setStatus(state.ip ? 'ok' : 'warn', state.ip ? 'IP estimate' : 'Permission needed', false);
           },
           { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
         );
       }
 
-      btnLocate.addEventListener('click', locatePrecise);
+      el('btnLocate').addEventListener('click', function () { locatePrecise(false); });
+      el('btnHeroLocate').addEventListener('click', function () { locatePrecise(true); });
 
-      // --- Copy details ---
-      btnCopy.addEventListener('click', function () {
-        var lines = [];
-        lines.push('What\'s My Location');
-        lines.push('-------------------');
-        if (state.address) lines.push('Address: ' + state.address);
-        if (state.lat != null && state.lon != null) {
-          lines.push('Coordinates: ' + state.lat.toFixed(6) + ', ' + state.lon.toFixed(6));
-          lines.push('Maps: https://www.openstreetmap.org/?mlat=' + state.lat.toFixed(6) + '&mlon=' + state.lon.toFixed(6) + '#map=16/' + state.lat.toFixed(6) + '/' + state.lon.toFixed(6));
+      // Live watch tracking
+      el('btnWatch').addEventListener('click', function () {
+        if (!navigator.geolocation) { showToast('Geolocation not supported.'); return; }
+        if (state.watchId != null) {
+          navigator.geolocation.clearWatch(state.watchId);
+          state.watchId = null;
+          el('btnWatch').textContent = 'Live track: Off';
+          el('btnWatch').classList.add('pill-ghost');
+          showToast('Live tracking stopped.');
+          return;
         }
-        if (state.ip) lines.push('IP: ' + state.ip);
-        var loc = [state.city, state.region, state.country].filter(Boolean).join(', ');
-        if (loc) lines.push('Location: ' + loc);
-        if (state.timezone) lines.push('Timezone: ' + state.timezone);
-        if (state.isp) lines.push('ISP: ' + state.isp);
-        if (state.accuracy && state.accuracyType === 'gps') lines.push('Accuracy: ~' + Math.round(state.accuracy) + ' m (GPS)');
-        lines.push('');
-        lines.push('https://whatsmylocation.xyz.ci/');
+        state.watchId = navigator.geolocation.watchPosition(
+          function (pos) { applyGpsPosition(pos); },
+          function () { showToast('Live tracking error.'); },
+          { enableHighAccuracy: true, maximumAge: 5000 }
+        );
+        el('btnWatch').textContent = 'Live track: On';
+        el('btnWatch').classList.remove('pill-ghost');
+        showToast('Live tracking enabled.');
+      });
 
-        var text = lines.join('\n');
-
-        function fallbackCopy() {
-          var ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.left = '-9999px';
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          try {
-            document.execCommand('copy');
-            showToast('Details copied to clipboard.');
-          } catch (e) {
-            showToast('Could not copy. Please copy manually.');
-          }
-          document.body.removeChild(ta);
-        }
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            showToast('Details copied to clipboard.');
-          }).catch(fallbackCopy);
+      // Share link
+      el('btnShare').addEventListener('click', function () {
+        if (state.lat == null || state.lon == null) { showToast('No coordinates to share yet.'); return; }
+        var url = 'https://whatsmylocation.xyz.ci/#pin=' + state.lat.toFixed(6) + ',' + state.lon.toFixed(6);
+        if (navigator.share) {
+          navigator.share({ title: "What's My Location", text: 'Shared location pin', url: url }).catch(function () { copyText(url, 'Share link copied.'); });
         } else {
-          fallbackCopy();
+          copyText(url, 'Share link copied.');
         }
       });
 
-      // --- API try-it ---
-      var btnTryApi = el('btnTryApi');
-      var apiPreview = el('apiPreview');
-      if (btnTryApi) {
-        btnTryApi.addEventListener('click', function () {
-          apiPreview.textContent = 'Loading...';
-          btnTryApi.disabled = true;
-          var apiUrl = (window.location.origin && window.location.origin !== 'null')
-            ? window.location.origin + '/api/v1/me'
-            : 'https://whatsmylocation.xyz.ci/api/v1/me';
-          fetch(apiUrl, { headers: { 'Accept': 'application/json' } })
-            .then(function (r) { return r.text().then(function (t) { return { ok: r.ok, status: r.status, text: t }; }); })
-            .then(function (r) {
-              try { apiPreview.textContent = JSON.stringify(JSON.parse(r.text), null, 2); }
-              catch (e) { apiPreview.textContent = r.text; }
-            })
-            .catch(function (err) {
-              // Fallback: show a sample response so the section is still useful on static hosting
-              apiPreview.textContent = JSON.stringify({
-                success: true,
-                source: "ip",
-                request_ip: "203.0.113.24",
-                resolved_ip: "203.0.113.24",
-                data: {
-                  ip: "203.0.113.24",
-                  country: "Exampleland",
-                  country_code: "EX",
-                  region: "Example Region",
-                  city: "Example City",
-                  latitude: 0.00000,
-                  longitude: 0.00000,
-                  connection: { isp: "Example ISP", org: "Example Org" },
-                  timezone: { id: "UTC", utc: "+00:00" }
-                },
-                note: "Live request failed from this context. When served by whatsmylocation.xyz.ci, this endpoint returns your real location."
-              }, null, 2);
-            })
-            .finally(function () { btnTryApi.disabled = false; });
-        });
+      // Copy details
+      el('btnCopy').addEventListener('click', function () {
+        var lines = [
+          "What's My Location",
+          '------------------',
+          state.address ? 'Address: ' + state.address : null,
+          state.lat != null ? 'Coordinates: ' + state.lat.toFixed(6) + ', ' + state.lon.toFixed(6) : null,
+          state.ip ? 'IP: ' + state.ip : null,
+          state.country ? 'Location: ' + [state.city, state.region, state.country].filter(Boolean).join(', ') : null,
+          state.timezone ? 'Timezone: ' + state.timezone : null,
+          state.isp ? 'ISP: ' + state.isp : null
+        ].filter(Boolean);
+        copyText(lines.join('\n'), 'Location details copied.');
+      });
+
+      // Export JSON
+      el('btnExportJson').addEventListener('click', function () {
+        var payload = {
+          ip: state.ip, address: state.address, city: state.city, region: state.region,
+          country: state.country, country_code: state.countryCode, postal: state.postal,
+          latitude: state.lat, longitude: state.lon, accuracy_type: state.accuracyType,
+          accuracy_meters: state.accuracy, timezone: state.timezone, isp: state.isp,
+          asn: state.asn, edge: state.edge, exported_at: new Date().toISOString()
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'my-location.json';
+        a.click();
+        showToast('JSON exported.');
+      });
+
+      // Copy GeoJSON
+      el('btnCopyGeoJson').addEventListener('click', function () {
+        if (state.lat == null || state.lon == null) { showToast('Coordinates not ready yet.'); return; }
+        var geo = {
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [Number(state.lon.toFixed(6)), Number(state.lat.toFixed(6))] },
+          properties: { address: state.address, ip: state.ip, accuracy_type: state.accuracyType }
+        };
+        copyText(JSON.stringify(geo, null, 2), 'GeoJSON copied.');
+      });
+
+      // Distance calculator
+      function localDistance(lat1, lon1, lat2, lon2) {
+        var toRad = function (d) { return d * Math.PI / 180; };
+        var toDeg = function (r) { return r * 180 / Math.PI; };
+        var R = 6371.0088;
+        var dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        var km = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        var y = Math.sin(dLon) * Math.cos(toRad(lat2));
+        var x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) - Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLon);
+        var brg = (toDeg(Math.atan2(y, x)) + 360) % 360;
+        var dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+        return { kilometers: km, miles: km * 0.621371, initial_bearing_degrees: brg, compass_direction: dirs[Math.round(brg / 22.5) % 16] };
       }
 
-      // --- Init ---
-      el('year').textContent = new Date().getFullYear();
-      fetchIpLocation();
-      // auth nav toggle
-      try {
-        var loggedIn = document.cookie.indexOf('wml_logged_in=1') !== -1;
-        var navLogin = document.getElementById('navLogin');
-        var navSignup = document.getElementById('navSignup');
-        var navDash = document.getElementById('navDashboard');
-        if (navDash) navDash.style.display = loggedIn ? '' : '';
-        if (loggedIn) {
-          if (navLogin) navLogin.style.display = 'none';
-          if (navSignup) navSignup.style.display = 'none';
-          if (navDash) { navDash.style.color = '#0f766e'; navDash.textContent = 'Dashboard'; }
-        } else {
-          if (navDash) navDash.style.display = 'none';
+      function runDistance(label) {
+        if (state.lat == null || state.lon == null) { showToast('Wait for your location to load first.'); return; }
+        var dLat = parseFloat(el('destLat').value);
+        var dLon = parseFloat(el('destLon').value);
+        if (!Number.isFinite(dLat) || !Number.isFinite(dLon)) { showToast('Enter valid target latitude and longitude.'); return; }
+        function show(res) {
+          el('distResult').style.display = 'flex';
+          el('distKm').textContent = res.kilometers.toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' km';
+          el('distMeta').textContent = res.miles.toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' miles' + (label ? ' to ' + label : '');
+          el('distBearing').textContent = 'Bearing ' + Math.round(res.initial_bearing_degrees) + '\u00B0 ' + res.compass_direction;
+          if (state.distLine) map.removeLayer(state.distLine);
+          if (state.destMarker) map.removeLayer(state.destMarker);
+          state.distLine = L.polyline([[state.lat, state.lon], [dLat, dLon]], { color: '#0f172a', weight: 2, dashArray: '6,8' }).addTo(map);
+          state.destMarker = L.circleMarker([dLat, dLon], { radius: 6, color: '#0f172a', fillColor: '#fff', fillOpacity: 1, weight: 2 }).addTo(map);
+          map.fitBounds(state.distLine.getBounds().pad(0.25));
         }
-      } catch(e) {}
+        fetch(API_BASE + '/api/v1/distance?lat1=' + state.lat + '&lon1=' + state.lon + '&lat2=' + dLat + '&lon2=' + dLon)
+          .then(function (r) { return r.json(); })
+          .then(function (d) { if (d && d.success) show(d.distance); else show(localDistance(state.lat, state.lon, dLat, dLon)); })
+          .catch(function () { show(localDistance(state.lat, state.lon, dLat, dLon)); });
+      }
+      el('btnCalcDist').addEventListener('click', function () { runDistance(''); });
+      el('btnClearLine').addEventListener('click', function () {
+        if (state.distLine) { map.removeLayer(state.distLine); state.distLine = null; }
+        if (state.destMarker) { map.removeLayer(state.destMarker); state.destMarker = null; }
+        el('distResult').style.display = 'none';
+      });
+      document.querySelectorAll('[data-preset]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var parts = b.getAttribute('data-preset').split(',');
+          el('destLat').value = parts[0]; el('destLon').value = parts[1];
+          runDistance(parts[2]);
+        });
+      });
+
+      // API Showcase snippets
+      var snippets = {
+        curl: 'curl "https://whatsmylocation-api.try-use.workers.dev/api/v1/lookup?ip=8.8.8.8" \\\n  -H "Authorization: Bearer YOUR_API_KEY"',
+        js: 'const res = await fetch(\n  "https://whatsmylocation-api.try-use.workers.dev/api/v1/lookup?ip=8.8.8.8",\n  { headers: { Authorization: "Bearer YOUR_API_KEY" } }\n);\nconst { data, usage } = await res.json();\nconsole.log(data.city, data.country, usage.credits_remaining);',
+        py: 'import requests\n\nr = requests.get(\n    "https://whatsmylocation-api.try-use.workers.dev/api/v1/lookup",\n    params={"ip": "8.8.8.8"},\n    headers={"Authorization": "Bearer YOUR_API_KEY"},\n    timeout=10,\n)\nprint(r.json())'
+      };
+      var activeLang = 'curl';
+      function renderSnippet() { el('apiSnippet').textContent = snippets[activeLang]; }
+      renderSnippet();
+      document.querySelectorAll('[data-lang]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-lang]').forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+          activeLang = b.getAttribute('data-lang');
+          renderSnippet();
+        });
+      });
+      el('btnCopySnippet').addEventListener('click', function () { copyText(snippets[activeLang], 'Code snippet copied.'); });
+
+      // Start initial IP lookup
+      fetchIpLocation();
     })();
   </script>
 </body>
