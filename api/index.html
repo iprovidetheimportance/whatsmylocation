@@ -1,71 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>API â€” What's My Location</title>
-  <meta name="description" content="Public location API for whatsmylocation.xyz.ci.">
-  <meta name="theme-color" content="#0f766e">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  <style>
-    :root{--ink:#132a2e;--muted:#5f7478;--paper:#f6f8f7;--line:#e3e9e8;--teal:#0f766e;}
-    *{box-sizing:border-box} body{margin:0;font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--paper);line-height:1.7;-webkit-font-smoothing:antialiased}
-    .wrap{max-width:900px;margin:0 auto;padding:28px 20px 64px}
-    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
-    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.2rem}
-    .logo{width:38px;height:38px;background:var(--teal);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff}
-    .brand span{color:var(--teal)} .links{display:flex;gap:14px;flex-wrap:wrap;font-size:0.88rem;font-weight:600}
-    .links a{color:#527275;text-decoration:none}
-    .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px;box-shadow:0 8px 28px rgba(19,42,46,.05)}
-    .eyebrow{font-size:0.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin:0 0 10px}
-    h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.15;margin:0 0 12px;letter-spacing:-0.02em}
-    p{color:#556b6e;font-size:0.96rem;margin:0 0 14px}
-    .endpoints{display:grid;gap:12px;margin:22px 0}
-    .ep{background:#f7fafa;border:1px solid #e6ecec;border-radius:14px;padding:16px}
-    .ep .method{display:inline-block;font-size:0.72rem;font-weight:800;color:#1a6f66;background:#e8f5f2;padding:5px 9px;border-radius:7px;margin-bottom:8px}
-    .ep code{display:block;font-family:ui-monospace,monospace;font-size:0.86rem;color:#1f4f52;word-break:break-word}
-    .ep p{margin:8px 0 0;font-size:0.84rem}
-    .code{background:#132a2e;color:#d9eeeb;border-radius:12px;padding:16px 18px;overflow:auto;margin-top:10px}
-    .code pre{margin:0;font-family:ui-monospace,monospace;font-size:0.8rem;line-height:1.75;white-space:pre-wrap;word-break:break-word}
-    .btn{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;text-decoration:none;padding:13px 20px;border-radius:11px;font-weight:700;font-size:0.9rem}
-    .btn:hover{background:#0b5f59}
-    .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
-    .btn.alt{background:#fff;color:var(--ink);border:1px solid #d7e2e0}
-    footer{margin-top:24px;padding-top:18px;border-top:1px solid #dfe7e6;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:0.8rem;color:#708486}
-    footer a{color:#527275;text-decoration:none;margin-left:12px}
-    @media(max-width:640px){.card{padding:22px}}
-  </style>
-</head>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>API — What's My Location</title><meta name="robots" content="noindex">
+<style>body{font-family:Inter,system-ui,sans-serif;background:#fbfbfa;color:#0f172a;padding:40px;line-height:1.7}code{background:#f1f5f9;padding:2px 6px;border-radius:6px}a{color:#0f172a}</style></head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <a class="brand" href="https://whatsmylocation.xyz.ci/"><div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.7" fill="currentColor" stroke="none"/></svg></div>what's my <span>location</span></a>
-      <div class="links"><a href="https://whatsmylocation.xyz.ci/">Home</a><a href="https://docs.whatsmylocation.xyz.ci/">Docs</a></div>
-    </div>
-    <main class="card">
-      <p class="eyebrow">Public API</p>
-      <h1>Location API</h1>
-      <p>Simple JSON API for IP-based location lookups. No API key. CORS enabled.</p>
-
-      <div class="endpoints">
-        <div class="ep"><span class="method">GET</span><code>https://whatsmylocation.xyz.ci/api/v1/me</code><p>Get the caller's IP and location.</p></div>
-        <div class="ep"><span class="method">GET</span><code>https://whatsmylocation.xyz.ci/api/v1/lookup?ip=8.8.8.8</code><p>Look up any public IP address.</p></div>
-        <div class="ep"><span class="method">GET</span><code>https://whatsmylocation.xyz.ci/api/v1/health</code><p>Health check.</p></div>
-      </div>
-
-      <div class="code"><pre>$ curl https://whatsmylocation.xyz.ci/api/v1/me</pre></div>
-
-      <div class="row">
-        <a class="btn" href="https://docs.whatsmylocation.xyz.ci/">Read full docs</a>
-        <a class="btn alt" href="https://whatsmylocation.xyz.ci/#api">Try it on the main site</a>
-      </div>
-    </main>
-    <footer>
-      <div>&copy; 2027 whatsmylocation.xyz.ci</div>
-      <div><a href="https://whatsmylocation.xyz.ci/">Home</a><a href="https://docs.whatsmylocation.xyz.ci/">Docs</a><a href="https://privacy.whatsmylocation.xyz.ci/">Privacy</a><a href="https://terms.whatsmylocation.xyz.ci/">Terms</a></div>
-    </footer>
-  </div>
-</body>
-</html>
+<h2>API endpoint</h2>
+<p>This static site can't serve API responses directly. The live API is on the Worker backend.</p>
+<p>Redirecting to: <code id="u"></code></p>
+<p>If not redirected, use: <a id="a" href="https://whatsmylocation-api.try-use.workers.dev/api/v1">https://whatsmylocation-api.try-use.workers.dev/api/v1</a></p>
+<script>
+  var t="https://whatsmylocation-api.try-use.workers.dev/api/v1" + (location.search||"") + (location.hash||"");
+  document.getElementById('u').textContent=t; document.getElementById('a').href=t; document.getElementById('a').textContent=t;
+  location.replace(t);
+</script>
+</body></html>
