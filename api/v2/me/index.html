@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>API — What's My Location</title><meta name="robots" content="noindex">
+<style>body{font-family:Inter,system-ui,sans-serif;background:#fbfbfa;color:#0f172a;padding:40px;line-height:1.7}code{background:#f1f5f9;padding:2px 6px;border-radius:6px}a{color:#0f172a}</style></head>
+<body>
+<h2>API endpoint</h2>
+<p>This static site can't serve API responses directly. The live API is on the Worker backend.</p>
+<p>Redirecting to: <code id="u"></code></p>
+<p>If not redirected, use: <a id="a" href="https://whatsmylocation-api.try-use.workers.dev/api/v2/me">https://whatsmylocation-api.try-use.workers.dev/api/v2/me</a></p>
+<script>
+  var t="https://whatsmylocation-api.try-use.workers.dev/api/v2/me" + (location.search||"") + (location.hash||"");
+  document.getElementById('u').textContent=t; document.getElementById('a').href=t; document.getElementById('a').textContent=t;
+  location.replace(t);
+</script>
+</body></html>
