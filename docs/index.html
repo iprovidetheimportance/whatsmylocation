@@ -127,7 +127,7 @@
     <section class="hero">
       <p class="eyebrow">Public API documentation</p>
       <h1>Location API</h1>
-      <p class="lead">A simple, free JSON API for getting the caller's location by IP, or looking up any public IP address. No API key required and CORS is enabled.</p>
+      <p class="lead">A simple JSON API for getting the caller's location by IP, or looking up any public IP address. API endpoints require a private API key (create one in your dashboard). CORS is enabled.</p>
       <div class="base-url">
         <span>Base URL</span>
         <code>https://whatsmylocation.xyz.ci</code>
@@ -163,11 +163,14 @@
 
         <section class="section" id="authentication">
           <h2>Authentication</h2>
-          <p>No authentication is required. The API is public and CORS-enabled (<code>Access-Control-Allow-Origin: *</code>), so you can call it from browser apps and server-side code.</p>
+          <p>Location endpoints require a private API key. Create an account at <a href="https://auth.whatsmylocation.xyz.ci/signup">auth.whatsmylocation.xyz.ci</a>, then generate a key in your dashboard.</p>
+          <p>Send your key in the <code>Authorization</code> header:</p>
+          <div class="code-block"><pre>Authorization: Bearer wml_live_your_api_key_here</pre></div>
+          <p style="margin-top:12px;">Keep your API key private. Do not expose it in public frontend code.</p>
           <table>
             <thead><tr><th>Property</th><th>Value</th></tr></thead>
             <tbody>
-              <tr><td>Auth</td><td>None</td></tr>
+              <tr><td>Auth</td><td><code>Authorization: Bearer &lt;your_api_key&gt;</code> (API key required for location endpoints)</td></tr>
               <tr><td>CORS</td><td>Enabled (<code>*</code>)</td></tr>
               <tr><td>Format</td><td>JSON</td></tr>
               <tr><td>Methods</td><td><code>GET</code>, <code>OPTIONS</code></td></tr>
@@ -190,7 +193,7 @@
             <div class="endpoint-body">
               <p>Use this when you want to know "where is the current visitor coming from?" The server reads the request IP (respecting common proxy headers like <code>CF-Connecting-IP</code> and <code>X-Forwarded-For</code> when present).</p>
               <div class="code-label">Example request</div>
-              <div class="code-block"><pre>curl https://whatsmylocation.xyz.ci/api/v1/me</pre></div>
+              <div class="code-block"><pre>curl https://whatsmylocation.xyz.ci/api/v1/me -H "Authorization: Bearer YOUR_API_KEY"</pre></div>
               <div class="code-label">Example response</div>
               <div class="code-block"><pre>{
   "success": true,
@@ -250,7 +253,7 @@
                 </tbody>
               </table>
               <div class="code-label">Example request</div>
-              <div class="code-block"><pre>curl "https://whatsmylocation.xyz.ci/api/v1/lookup?ip=8.8.8.8"</pre></div>
+              <div class="code-block"><pre>curl "https://whatsmylocation.xyz.ci/api/v1/lookup?ip=8.8.8.8" -H "Authorization: Bearer YOUR_API_KEY"</pre></div>
               <div class="code-label">Example response</div>
               <div class="code-block"><pre>{
   "success": true,
@@ -335,17 +338,17 @@
         <section class="section" id="examples">
           <h2>Examples</h2>
           <div class="code-label">JavaScript (browser / fetch)</div>
-          <div class="code-block"><pre>const res = await fetch('https://whatsmylocation.xyz.ci/api/v1/me');
+          <div class="code-block"><pre>const res = await fetch('https://whatsmylocation.xyz.ci/api/v1/me', { headers: { 'Authorization': 'Bearer YOUR_API_KEY' } });
 const data = await res.json();
 console.log(data.data.city, data.data.country);</pre></div>
 
           <div class="code-label">cURL</div>
-          <div class="code-block"><pre>curl "https://whatsmylocation.xyz.ci/api/v1/lookup?ip=1.1.1.1"</pre></div>
+          <div class="code-block"><pre>curl "https://whatsmylocation.xyz.ci/api/v1/lookup?ip=1.1.1.1" -H "Authorization: Bearer YOUR_API_KEY"</pre></div>
 
           <div class="code-label">Python</div>
           <div class="code-block"><pre>import requests
 
-r = requests.get("https://whatsmylocation.xyz.ci/api/v1/me", timeout=10)
+r = requests.get("https://whatsmylocation.xyz.ci/api/v1/me", headers={"Authorization": "Bearer YOUR_API_KEY"}, timeout=10)
 print(r.json())</pre></div>
 
           <div class="note">
