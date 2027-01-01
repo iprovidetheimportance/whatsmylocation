@@ -501,6 +501,7 @@
     }
     @media (max-width: 800px) {
       .grid-secondary { grid-template-columns: 1fr; }
+      #api .api-grid, #api div[style*="grid-template-columns:repeat(3"] { grid-template-columns: 1fr !important; }
     }
     @media (max-width: 640px) {
       .wrap { padding: 20px 16px 44px; }
@@ -536,7 +537,13 @@
         </div>
         <div class="brand-name">what's my <span>location</span></div>
       </a>
-      <div class="topbar-note"><span class="dot-live" aria-hidden="true"></span><span id="liveClock">Loading local time...</span></div>
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+        <nav aria-label="Primary" style="display:flex;align-items:center;gap:16px;font-size:0.88rem;font-weight:600;">
+          <a href="#api" style="color:#527275;text-decoration:none;">API</a>
+          <a href="https://docs.whatsmylocation.xyz.ci/" style="color:#527275;text-decoration:none;">Docs</a>
+        </nav>
+        <div class="topbar-note"><span class="dot-live" aria-hidden="true"></span><span id="liveClock">Loading local time...</span></div>
+      </div>
     </header>
 
     <section class="hero">
@@ -664,9 +671,49 @@
       </div>
     </div>
 
+    <section class="card" id="api" style="margin-top:22px;padding:26px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;">
+        <div>
+          <p class="eyebrow" style="margin-bottom:10px;">For developers</p>
+          <h2 style="font-family:'Space Grotesk','DM Sans',sans-serif;font-size:1.6rem;line-height:1.2;margin:0 0 8px;color:#102628;letter-spacing:-0.01em;">Public location API</h2>
+          <p style="margin:0;color:#5f7478;max-width:720px;line-height:1.75;font-size:0.95rem;">Get your caller IP &amp; location as JSON, or look up any IP address. Free to use, CORS-enabled, no API key required.</p>
+        </div>
+        <a class="btn btn-secondary" href="https://docs.whatsmylocation.xyz.ci/" style="text-decoration:none;">Read the docs</a>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px;">
+        <div style="background:#f7fafa;border:1px solid #e6ecec;border-radius:14px;padding:16px;min-width:0;">
+          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#6e8587;margin-bottom:8px;">Your location</div>
+          <code style="display:block;font-family:'Space Grotesk',ui-monospace,monospace;font-size:0.84rem;color:#1f4f52;word-break:break-word;line-height:1.6;">GET /api/v1/me</code>
+          <p style="margin:8px 0 0;font-size:0.8rem;color:#6b8082;line-height:1.65;">Returns the caller's IP and location.</p>
+        </div>
+        <div style="background:#f7fafa;border:1px solid #e6ecec;border-radius:14px;padding:16px;min-width:0;">
+          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#6e8587;margin-bottom:8px;">IP lookup</div>
+          <code style="display:block;font-family:'Space Grotesk',ui-monospace,monospace;font-size:0.84rem;color:#1f4f52;word-break:break-word;line-height:1.6;">GET /api/v1/lookup?ip=8.8.8.8</code>
+          <p style="margin:8px 0 0;font-size:0.8rem;color:#6b8082;line-height:1.65;">Look up any public IPv4/IPv6 address.</p>
+        </div>
+        <div style="background:#f7fafa;border:1px solid #e6ecec;border-radius:14px;padding:16px;min-width:0;">
+          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#6e8587;margin-bottom:8px;">Health</div>
+          <code style="display:block;font-family:'Space Grotesk',ui-monospace,monospace;font-size:0.84rem;color:#1f4f52;word-break:break-word;line-height:1.6;">GET /api/v1/health</code>
+          <p style="margin:8px 0 0;font-size:0.8rem;color:#6b8082;line-height:1.65;">Simple service health check.</p>
+        </div>
+      </div>
+
+      <div style="background:#132a2e;border-radius:14px;padding:18px 18px 16px;overflow:auto;border:1px solid #1d3b40;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+          <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#8fb3b0;">Try it</div>
+          <button id="btnTryApi" type="button" style="appearance:none;border:1px solid #3a6165;background:transparent;color:#d7ecea;font-family:inherit;font-size:0.8rem;font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer;">Run request</button>
+        </div>
+        <div style="font-family:'Space Grotesk',ui-monospace,monospace;font-size:0.8rem;color:#9fc5c1;margin-bottom:10px;">$ curl https://whatsmylocation.xyz.ci/api/v1/me</div>
+        <pre id="apiPreview" style="margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.78rem;line-height:1.75;color:#d9eeeb;white-space:pre-wrap;word-break:break-word;min-height:72px;">Click "Run request" to see a live response.</pre>
+      </div>
+      <p style="margin:14px 0 0;font-size:0.78rem;color:#74898b;line-height:1.7;">CORS is enabled. No authentication required. Responses are JSON. See the <a href="https://docs.whatsmylocation.xyz.ci/" style="color:#0f766e;text-decoration:none;font-weight:600;">full API docs</a> for details.</p>
+    </section>
+
     <footer>
       <div>&copy; <span id="year"></span> whatsmylocation.xyz.ci <span style="color:#a0b2b3;">&middot;</span> <span style="color:#8a9c9e;">Your location stays in your browser.</span></div>
       <div class="foot-right">
+        <a href="https://docs.whatsmylocation.xyz.ci/" style="color:#0f766e;text-decoration:none;">API Docs</a>
         <span id="footTz">Timezone: --</span>
         <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">Map data &copy; OpenStreetMap</a>
       </div>
@@ -1115,6 +1162,47 @@
           fallbackCopy();
         }
       });
+
+      // --- API try-it ---
+      var btnTryApi = el('btnTryApi');
+      var apiPreview = el('apiPreview');
+      if (btnTryApi) {
+        btnTryApi.addEventListener('click', function () {
+          apiPreview.textContent = 'Loading...';
+          btnTryApi.disabled = true;
+          var apiUrl = (window.location.origin && window.location.origin !== 'null')
+            ? window.location.origin + '/api/v1/me'
+            : 'https://whatsmylocation.xyz.ci/api/v1/me';
+          fetch(apiUrl, { headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.text().then(function (t) { return { ok: r.ok, status: r.status, text: t }; }); })
+            .then(function (r) {
+              try { apiPreview.textContent = JSON.stringify(JSON.parse(r.text), null, 2); }
+              catch (e) { apiPreview.textContent = r.text; }
+            })
+            .catch(function (err) {
+              // Fallback: show a sample response so the section is still useful on static hosting
+              apiPreview.textContent = JSON.stringify({
+                success: true,
+                source: "ip",
+                request_ip: "203.0.113.24",
+                resolved_ip: "203.0.113.24",
+                data: {
+                  ip: "203.0.113.24",
+                  country: "Exampleland",
+                  country_code: "EX",
+                  region: "Example Region",
+                  city: "Example City",
+                  latitude: 0.00000,
+                  longitude: 0.00000,
+                  connection: { isp: "Example ISP", org: "Example Org" },
+                  timezone: { id: "UTC", utc: "+00:00" }
+                },
+                note: "Live request failed from this context. When served by whatsmylocation.xyz.ci, this endpoint returns your real location."
+              }, null, 2);
+            })
+            .finally(function () { btnTryApi.disabled = false; });
+        });
+      }
 
       // --- Init ---
       el('year').textContent = new Date().getFullYear();
