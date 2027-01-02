@@ -844,6 +844,23 @@
       *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
       .fade-rise { opacity: 1; transform: none; }
     }
+    /* ===== Editorial custom iconography + micro-interactions ===== */
+    .icon-svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:inline-block;flex-shrink:0;}
+    .brand-ico{width:30px;height:30px;border-radius:9px;background:#000;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-right:10px;flex-shrink:0;}
+    .brand-ico svg{width:17px;height:17px;}
+    .pill:hover .icon-svg{transform:translateX(2px);}
+    .icon-svg{transition:transform .2s ease;}
+    .site-nav .brand,.nav-right .pill{position:relative;}
+    .site-nav .brand::after{content:'';position:absolute;left:0;bottom:-4px;width:0;height:1px;background:#0f172a;transition:width .3s ease;}
+    .site-nav .brand:hover::after{width:100%;}
+    .hero-kicker .dot-live{box-shadow:0 0 0 4px rgba(22,163,74,.18);animation:wmlPulse 2.4s ease-in-out infinite;}
+    .card:hover{border-color:#d7dde5;transform:translateY(-2px);transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease;box-shadow:0 22px 56px rgba(15,23,42,.07),0 2px 8px rgba(15,23,42,.03);}
+    .stat:hover,.metric-card:hover{transform:translateY(-3px);}
+    .rainbow-spinner{filter:drop-shadow(0 0 6px rgba(99,102,241,.28));}
+    .toast{display:flex;align-items:center;gap:9px;}
+    .toast::before{content:'';width:8px;height:8px;border-radius:50%;background:conic-gradient(#ef4444,#eab308,#22c55e,#06b6d4,#8b5cf6,#ef4444);flex-shrink:0;}
+    @keyframes wmlFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    .float-anim{animation:wmlFloat 4s ease-in-out infinite;}
   </style>
 </head>
 <body>
@@ -857,7 +874,7 @@
     <div class="hero-inner">
       <header class="site-nav">
         <a class="brand" href="https://whatsmylocation.xyz.ci/" aria-label="What's My Location home">
-          what's my location<sup>&reg;</sup>
+          <span class="brand-ico" aria-hidden="true"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5" fill="currentColor" stroke="none"/></svg></span>what's my location<sup>&reg;</sup>
         </a>
         <nav class="nav-center" aria-label="Primary">
           <a href="#explorer">Explorer</a>
@@ -893,13 +910,13 @@
         <h1 class="hero-h1 fade-rise">Know exactly <em>where</em> you are.</h1>
         <p class="hero-sub fade-rise delay-1">See your live map position, coordinates, IP address, solar time, and network details in one calm, private workspace — backed by a fast Cloudflare Worker API.</p>
         <div class="hero-cta-row fade-rise delay-2">
-          <button class="pill pill-hero" id="btnHeroLocate" type="button">Find my location</button>
-          <a class="pill pill-hero pill-ghost" href="#explorer">Open map explorer</a>
+          <button class="pill pill-hero" id="btnHeroLocate" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>Find my location</button>
+          <a class="pill pill-hero pill-ghost" href="#explorer"><svg class="icon-svg" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>Open map explorer</a>
         </div>
         <div class="hero-clock-row fade-rise delay-3">
           <span id="liveClock"><span class="rainbow-spinner sm"></span></span>
         </div>
-        <a class="scroll-cue fade-rise delay-3" href="#explorer">Scroll to explore &darr;</a>
+        <a class="scroll-cue fade-rise delay-3" href="#explorer"><svg class="icon-svg" viewBox="0 0 24 24" style="vertical-align:middle;margin-right:6px;"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></svg>Scroll to explore</a>
       </main>
     </div>
   </section>
@@ -1534,7 +1551,7 @@
         if (state.watchId != null) {
           navigator.geolocation.clearWatch(state.watchId);
           state.watchId = null;
-          el('btnWatch').textContent = 'Live track: Off';
+          el('btnWatch').innerHTML = '<svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>Live track: Off';
           el('btnWatch').classList.add('pill-ghost');
           showToast('Live tracking stopped.');
           return;
@@ -1544,7 +1561,7 @@
           function () { showToast('Live tracking error.'); },
           { enableHighAccuracy: true, maximumAge: 5000 }
         );
-        el('btnWatch').textContent = 'Live track: On';
+        el('btnWatch').innerHTML = '<svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>Live track: On';
         el('btnWatch').classList.remove('pill-ghost');
         showToast('Live tracking enabled.');
       });
