@@ -1,0 +1,12 @@
+{
+  "name": "What's My Location — Free Domains & Eduphoria",
+  "short_name": "Free Domains",
+  "description": "Claim a free *.whatsmylocation.xyz.ci domain, build with Eduphoria AI, and deploy.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "/assets/sag-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
