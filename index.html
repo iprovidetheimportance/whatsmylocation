@@ -11,7 +11,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <style>
     :root {
       --ink: #0f172a;
@@ -872,6 +871,13 @@
     .video-ctrl.off .ctrl-tip{display:none;}
     @media(max-width:600px){.video-ctrl{right:14px;bottom:14px}.video-ctrl .ctrl-tip{display:none}}
 
+
+    .wml-map-controls{position:absolute;right:12px;top:12px;z-index:400;display:grid;gap:4px;}
+    .wml-map-controls button{appearance:none;width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.92);border:1px solid rgba(15,23,42,.14);color:#0f172a;font-size:17px;font-weight:500;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,.08);display:flex;align-items:center;justify-content:center;}
+    .wml-map-controls button:hover{background:#000;color:#fff}
+    [data-theme="dark"] .wml-map-controls button{background:rgba(15,23,42,.92);color:#e2e8f0;border-color:#334155}
+    [data-theme="dark"] .wml-map-controls button:hover{background:#f8fafc;color:#0f172a}
+
   </style>
 <style id="wmlToggleCss">
 .theme-toggle{appearance:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9999px;background:rgba(255,255,255,.76);border:1px solid #d5dae2;color:#0f172a;cursor:pointer;transition:transform .2s ease,background .2s ease;flex-shrink:0;backdrop-filter:blur(8px)}
@@ -1248,7 +1254,7 @@
       <div>
         <p class="eyebrow" style="margin:0 0 8px;">Partner Program &middot; Weekends Open</p>
         <h2 style="font-family:'Instrument Serif',serif;font-weight:400;font-size:44px;line-height:1;letter-spacing:-0.02em;margin:0 0 10px;">Grow with <em style="font-style:normal;color:#0f172a;border-bottom:2px solid rgba(15,23,42,.22);">partners.</em></h2>
-        <p style="font-size:15.5px;color:var(--muted);max-width:640px;margin:0;">Integrators, resellers, publishers, and teams: apply for the What's My Location Partner Program with Captcha v4 protection, rate limits, and live pending-status tracking. Applications open every weekend (Sat–Sun UTC).</p>
+        <p style="font-size:15.5px;color:var(--muted);max-width:640px;margin:0;">Approved partners receive <strong>5,000 free credits every month</strong> plus a <strong>free domain</strong> at freedomaim.whatsmylocation.xyz.ci. Apply on weekends (Sat–Sun UTC) with Captcha v4 protection and live pending-status tracking.</p>
       </div>
       <a class="pill pill-hero" href="https://partner.whatsmylocation.xyz.ci/" style="padding:16px 36px;font-size:15px;">Open Partner Portal &rarr;</a>
     </section>
@@ -1268,7 +1274,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="assets/wml-map.js"></script>
   <script>
     window.WML_API_BASE = 'https://whatsmylocation-api.try-use.workers.dev';
     (function () {
@@ -1349,47 +1355,22 @@
         return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      // Map setup with layers
-      var map = L.map('map', { zoomControl: true, attributionControl: true }).setView([20, 0], 2);
-      var layers = {
-        light: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' }),
-        streets: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }),
-        dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' }),
-        sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: '&copy; Esri' })
-      };
-      var activeLayer = layers.light.addTo(map);
+      // Custom WML editorial map (self-contained canvas renderer, no external tiles)
+      var map = new WMLMap('map', { layer: 'light', zoom: 2 });
       document.querySelectorAll('[data-layer]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var key = btn.getAttribute('data-layer');
-          if (!layers[key]) return;
           document.querySelectorAll('[data-layer]').forEach(function (b) { b.classList.remove('active'); });
           btn.classList.add('active');
-          map.removeLayer(activeLayer);
-          activeLayer = layers[key].addTo(map);
+          map.setLayer(key);
         });
       });
+      document.addEventListener('themechange', function () { map.draw(); });
 
-      var marker = null;
-      var accuracyCircle = null;
       function placeMarker(lat, lon, accuracy, type) {
-        var latlng = [lat, lon];
-        var zoom = type === 'gps' ? (accuracy < 100 ? 16 : accuracy < 1000 ? 14 : 12) : (type === 'shared' ? 13 : 11);
-        if (!marker) {
-          var icon = L.divIcon({
-            className: '',
-            html: '<div style="width:18px;height:18px;background:#0f172a;border:3px solid #fff;border-radius:50%;box-shadow:0 4px 14px rgba(15,23,42,0.4);"></div><div style="width:18px;height:18px;background:rgba(15,23,42,0.2);border-radius:50%;position:absolute;top:0;left:0;transform:scale(2.4);"></div>',
-            iconSize: [18, 18], iconAnchor: [9, 9]
-          });
-          marker = L.marker(latlng, { icon: icon }).addTo(map);
-        } else { marker.setLatLng(latlng); }
-
-        if (accuracyCircle) { map.removeLayer(accuracyCircle); accuracyCircle = null; }
-        if (accuracy && accuracy > 0) {
-          accuracyCircle = L.circle(latlng, {
-            radius: accuracy, color: '#0f172a', weight: 1.5, fillColor: '#0f172a', fillOpacity: 0.08, opacity: 0.35
-          }).addTo(map);
-        }
-        map.setView(latlng, zoom, { animate: true });
+        var zoom = type === 'gps' ? (accuracy < 100 ? 8 : accuracy < 1000 ? 6 : 5) : (type === 'shared' ? 7 : 4);
+        map.setPin(lat, lon, accuracy);
+        map.setView(lat, lon, zoom, { animate: true });
         updateMapLinks(lat, lon);
         updateSolarEstimate(lat, lon);
       }
@@ -1770,11 +1751,8 @@
           el('distKm').textContent = res.kilometers.toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' km';
           el('distMeta').textContent = res.miles.toLocaleString(undefined, { maximumFractionDigits: 1 }) + ' miles' + (label ? ' to ' + label : '');
           el('distBearing').textContent = 'Bearing ' + Math.round(res.initial_bearing_degrees) + '\u00B0 ' + res.compass_direction;
-          if (state.distLine) map.removeLayer(state.distLine);
-          if (state.destMarker) map.removeLayer(state.destMarker);
-          state.distLine = L.polyline([[state.lat, state.lon], [dLat, dLon]], { color: '#0f172a', weight: 2, dashArray: '6,8' }).addTo(map);
-          state.destMarker = L.circleMarker([dLat, dLon], { radius: 6, color: '#0f172a', fillColor: '#fff', fillOpacity: 1, weight: 2 }).addTo(map);
-          map.fitBounds(state.distLine.getBounds().pad(0.25));
+          state.distLine = map.setDistanceLine(state.lat, state.lon, dLat, dLon);
+          map.fitBounds(state.distLine.getBounds());
         }
         fetch(API_BASE + '/api/v1/distance?lat1=' + state.lat + '&lon1=' + state.lon + '&lat2=' + dLat + '&lon2=' + dLon)
           .then(function (r) { return r.json(); })
@@ -1783,8 +1761,8 @@
       }
       el('btnCalcDist').addEventListener('click', function () { runDistance(''); });
       el('btnClearLine').addEventListener('click', function () {
-        if (state.distLine) { map.removeLayer(state.distLine); state.distLine = null; }
-        if (state.destMarker) { map.removeLayer(state.destMarker); state.destMarker = null; }
+        map.removeLayer('distance');
+        state.distLine = null; state.destMarker = null;
         el('distResult').style.display = 'none';
       });
       document.querySelectorAll('[data-preset]').forEach(function (b) {
@@ -1943,8 +1921,8 @@
   sync();
   btn.addEventListener('click',function(){
     var d=document.documentElement.getAttribute('data-theme')==='dark';
-    if(d){document.documentElement.removeAttribute('data-theme');localStorage.setItem('wml_theme','light');}
-    else{document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('wml_theme','dark');}
+    if(d){document.documentElement.removeAttribute('data-theme');localStorage.setItem('wml_theme','light');document.dispatchEvent(new Event('themechange'));}
+    else{document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('wml_theme','dark');document.dispatchEvent(new Event('themechange'));}
     sync();
   });
 })();</script>
