@@ -864,6 +864,20 @@
   </style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="ic-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></symbol>
+  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></symbol>
+  <symbol id="ic-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></symbol>
+  <symbol id="ic-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="ic-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="ic-map" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></symbol>
+  <symbol id="ic-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+  <symbol id="ic-down" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/></symbol>
+  <symbol id="ic-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.8 12.2 21 2M17 6l3 3M14 9l3 3"/></symbol>
+  <symbol id="ic-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol>
+</svg>
+
   <!-- Full-bleed Editorial Video Hero -->
   <section class="hero-stage">
     <video class="hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
@@ -1049,7 +1063,7 @@
         <h2 class="section-title">Measure &amp; <em>compare.</em></h2>
       </div>
     </div>
-    <div class="dual-grid">
+    <div class="dual-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
       <div class="card">
         <h3 class="card-title">Distance calculator</h3>
         <p style="font-size:14px;color:var(--muted);margin:8px 0 12px;">Measure great-circle distance and compass bearing from your current location to any coordinates or landmark.</p>
@@ -1093,6 +1107,44 @@
           <button class="pill" id="btnCopyGeoJson" type="button" style="justify-content:space-between;">
             <span>Copy as GeoJSON Point</span><span>&#x2398;</span>
           </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dual-grid" style="margin-top:22px;">
+
+      <div class="card" id="ip-inspector">
+        <h3 class="card-title">IP <em>inspector.</em></h3>
+        <p style="font-size:14px;color:var(--muted);margin:8px 0 12px;">Enter any public IPv4 or IPv6 address for a free, instant geolocation &amp; network lookup (no API key needed).</p>
+        <div class="row" style="flex-wrap:nowrap;gap:8px;">
+          <input class="input" id="ipLookupInput" type="text" placeholder="e.g. 8.8.8.8 or 1.1.1.1" style="min-width:0;">
+          <button class="pill" type="button" id="ipLookupBtn" style="flex-shrink:0;"><svg class="icon-svg"><use href="#ic-search"></use></svg>Inspect</button>
+        </div>
+        <div class="mini-pills" style="margin-top:10px;">
+          <button type="button" class="copy-mini" data-ip="8.8.8.8">8.8.8.8</button>
+          <button type="button" class="copy-mini" data-ip="1.1.1.1">1.1.1.1</button>
+          <button type="button" class="copy-mini" data-ip="9.9.9.9">9.9.9.9</button>
+          <button type="button" class="copy-mini" data-ip="208.67.222.222">OpenDNS</button>
+        </div>
+        <div class="dist-result" id="ipLookupResult" style="display:none;align-items:flex-start;flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;">
+            <strong id="ipResAddr" style="font-family:ui-monospace,monospace;font-size:14px;">—</strong>
+            <span class="tag" id="ipResFlag">—</span>
+            <span class="tag" id="ipResNet">—</span>
+          </div>
+          <div id="ipResBody" style="font-size:13.5px;color:var(--muted);line-height:1.7;">—</div>
+        </div>
+        <div id="ipLookupMsg" style="font-size:13px;color:#b91c1c;margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Location <em>formats.</em></h3>
+        <p style="font-size:14px;color:var(--muted);margin:8px 0 14px;">Copy your live coordinates in the format your tools expect.</p>
+        <div style="display:grid;gap:10px;">
+          <button class="pill ghost" type="button" id="fmtDecimal" style="justify-content:space-between;"><span>Decimal degrees</span><svg class="icon-svg"><use href="#ic-copy"></use></svg></button>
+          <button class="pill ghost" type="button" id="fmtDms" style="justify-content:space-between;"><span>Degrees / Minutes / Seconds</span><svg class="icon-svg"><use href="#ic-copy"></use></svg></button>
+          <button class="pill ghost" type="button" id="fmtGeoUri" style="justify-content:space-between;"><span>Geo URI (geo:lat,lon)</span><svg class="icon-svg"><use href="#ic-copy"></use></svg></button>
+          <button class="pill ghost" type="button" id="fmtMd" style="justify-content:space-between;"><span>Markdown snippet</span><svg class="icon-svg"><use href="#ic-copy"></use></svg></button>
         </div>
       </div>
     </div>
@@ -1688,6 +1740,56 @@
         });
       });
       el('btnCopySnippet').addEventListener('click', function () { copyText(snippets[activeLang], 'Code snippet copied.'); });
+
+
+      // IP Inspector (free public lookup)
+      function runIpInspector(value) {
+        var ip = String(value || el('ipLookupInput').value || '').trim();
+        el('ipLookupMsg').textContent = '';
+        if (!ip || !/^[0-9a-fA-F.:]+$/.test(ip)) { el('ipLookupMsg').textContent = 'Enter a valid IPv4 or IPv6 address.'; return; }
+        var btn = el('ipLookupBtn');
+        btn.disabled = true; btn.innerHTML = '<span class="rainbow-spinner sm"></span>';
+        el('ipLookupResult').style.display = 'flex';
+        el('ipResAddr').textContent = ip;
+        el('ipResBody').innerHTML = '<span class="rainbow-spinner sm"></span> Looking up...';
+        fetch('https://ipwho.is/' + encodeURIComponent(ip), { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d || d.success === false) throw new Error((d && d.message) || 'Lookup failed');
+            var flag = (d.flag && d.flag.emoji) ? d.flag.emoji + ' ' : '';
+            el('ipResFlag').textContent = (flag + (d.country || 'Unknown')).trim();
+            el('ipResNet').textContent = (d.connection && (d.connection.isp || d.connection.org)) || 'Network unknown';
+            var lines = [
+              'Location: ' + [d.city, d.region, d.country].filter(Boolean).join(', '),
+              'Coordinates: ' + (typeof d.latitude === 'number' ? d.latitude.toFixed(5) + ', ' + d.longitude.toFixed(5) : '—'),
+              'Timezone: ' + ((d.timezone && d.timezone.id) || '—'),
+              'ASN: ' + ((d.connection && d.connection.asn) ? 'AS' + d.connection.asn : '—')
+            ];
+            el('ipResBody').innerHTML = lines.map(function (l) { return esc(l); }).join('<br>');
+          })
+          .catch(function () { el('ipResBody').textContent = 'Could not look up this IP address.'; el('ipResFlag').textContent = '—'; el('ipResNet').textContent = '—'; })
+          .finally(function () { btn.disabled = false; btn.innerHTML = '<svg class="icon-svg"><use href="#ic-search"></use></svg>Inspect'; });
+      }
+      el('ipLookupBtn').addEventListener('click', function () { runIpInspector(); });
+      el('ipLookupInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); runIpInspector(); } });
+      document.querySelectorAll('[data-ip]').forEach(function (b) { b.addEventListener('click', function () { var ip = b.getAttribute('data-ip'); el('ipLookupInput').value = ip; runIpInspector(ip); }); });
+
+      function dms(n, pos, neg) {
+        var dir = n >= 0 ? pos : neg, a = Math.abs(n);
+        var d = Math.floor(a), mFull = (a - d) * 60, m = Math.floor(mFull), sec = ((mFull - m) * 60).toFixed(2);
+        return d + '° ' + m + "' " + sec + '" ' + dir;
+      }
+      function readyCoords() {
+        if (state.lat == null || state.lon == null) { showToast('Coordinates not ready yet.'); return null; }
+        return { lat: Number(state.lat.toFixed(6)), lon: Number(state.lon.toFixed(6)) };
+      }
+      el('fmtDecimal').addEventListener('click', function () { var c = readyCoords(); if (c) copyText(c.lat + ', ' + c.lon, 'Decimal coordinates copied.'); });
+      el('fmtDms').addEventListener('click', function () { var c = readyCoords(); if (c) copyText(dms(c.lat, 'N', 'S') + ', ' + dms(c.lon, 'E', 'W'), 'DMS coordinates copied.'); });
+      el('fmtGeoUri').addEventListener('click', function () { var c = readyCoords(); if (c) copyText('geo:' + c.lat + ',' + c.lon, 'Geo URI copied.'); });
+      el('fmtMd').addEventListener('click', function () {
+        var c = readyCoords(); if (!c) return;
+        copyText('📍 ' + (state.address || (c.lat + ', ' + c.lon)) + ' (' + c.lat + ', ' + c.lon + ')', 'Markdown snippet copied.');
+      });
 
       // Start initial IP lookup
       fetchIpLocation();
