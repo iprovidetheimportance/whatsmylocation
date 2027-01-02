@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="What's My Location Partner mark">
+  <defs>
+    <linearGradient id="sag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#sag)"/>
+  <path d="M32 50s-13-11.5-13-20a13 13 0 1 1 26 0c0 8.5-13 20-13 20z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="32" cy="29" r="5.2" fill="none" stroke="#fff" stroke-width="2.4"/>
+  <circle cx="32" cy="29" r="2" fill="#fff"/>
+  <path d="M47 13l1.8 4.2L53 19l-4.2 1.8L47 25l-1.8-4.2L41 19l4.2-1.8z" fill="#fff"/>
+  <circle cx="17" cy="17" r="2" fill="#fff" opacity="0.75"/>
+  <circle cx="49" cy="44" r="1.8" fill="#fff" opacity="0.6"/>
+</svg>
