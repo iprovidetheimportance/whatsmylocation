@@ -861,6 +861,16 @@
     .toast::before{content:'';width:8px;height:8px;border-radius:50%;background:conic-gradient(#ef4444,#eab308,#22c55e,#06b6d4,#8b5cf6,#ef4444);flex-shrink:0;}
     @keyframes wmlFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
     .float-anim{animation:wmlFloat 4s ease-in-out infinite;}
+
+    /* Editorial video controls (accessible, pausable) */
+    .video-ctrl{position:fixed;right:20px;bottom:20px;z-index:120;display:inline-flex;align-items:center;gap:4px;padding:5px;background:rgba(15,23,42,.88);border:1px solid rgba(255,255,255,.14);border-radius:9999px;backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(15,23,42,.22);}
+    .video-ctrl button{appearance:none;border:none;background:transparent;color:#fff;width:34px;height:34px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease,transform .2s ease;}
+    .video-ctrl button:hover{background:rgba(255,255,255,.16);transform:scale(1.06);}
+    .video-ctrl button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+    .video-ctrl .ctrl-tip{font-size:11px;color:#cbd5e1;padding:0 8px 0 4px;font-weight:500;white-space:nowrap;}
+    .video-ctrl.off .ctrl-tip{display:none;}
+    @media(max-width:600px){.video-ctrl{right:14px;bottom:14px}.video-ctrl .ctrl-tip{display:none}}
+
   </style>
 </head>
 <body>
@@ -888,7 +898,7 @@
     <div class="hero-inner">
       <header class="site-nav">
         <a class="brand" href="https://whatsmylocation.xyz.ci/" aria-label="What's My Location home">
-          <span class="brand-ico" aria-hidden="true"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5" fill="currentColor" stroke="none"/></svg></span>what's my location<sup>&reg;</sup>
+          <span class="brand-ico" aria-hidden="true"><svg class="icon-svg"><use href="#ic-pin"></use></svg></span>what's my location<sup>&reg;</sup>
         </a>
         <nav class="nav-center" aria-label="Primary">
           <a href="#explorer">Explorer</a>
@@ -1795,5 +1805,64 @@
       fetchIpLocation();
     })();
   </script>
+
+    <div class="video-ctrl" id="videoCtrl" role="group" aria-label="Background video controls">
+      <button type="button" id="vcPlay" aria-label="Pause background video" title="Pause / play video">
+        <svg id="vcPlayIcon" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button type="button" id="vcMotion" aria-label="Toggle background motion" title="Turn background animation off / on">
+        <svg id="vcMotionIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5 16 12l-6 3.5z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <span class="ctrl-tip">Motion</span>
+    </div>
+
+
+  <script>
+    (function () {
+      var v = document.querySelector('.hero-video, .bg-video');
+      var bar = document.getElementById('videoCtrl');
+      if (!v || !bar) return;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var stored = null;
+      try { stored = localStorage.getItem('wml_motion'); } catch (e) {}
+      var motionOff = stored === 'off' || reduce;
+      function setIcon(playing) {
+        var ic = document.getElementById('vcPlayIcon');
+        if (!ic) return;
+        ic.innerHTML = playing
+          ? '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>'
+          : '<polygon points="7 4 20 12 7 20" fill="currentColor" stroke="none"/>';
+        document.getElementById('vcPlay').setAttribute('aria-label', playing ? 'Pause background video' : 'Play background video');
+      }
+      function applyMotion(off, userInitiated) {
+        motionOff = off;
+        v.style.display = off ? 'none' : '';
+        document.body.classList.toggle('motion-off', off);
+        if (off) { try { v.pause(); } catch (e) {} }
+        else if (userInitiated !== false) { v.play().catch(function () {}); }
+        try { localStorage.setItem('wml_motion', off ? 'off' : 'on'); } catch (e) {}
+        var mi = document.getElementById('vcMotionIcon');
+        if (mi) mi.innerHTML = off
+          ? '<circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>'
+          : '<circle cx="12" cy="12" r="9"/><path d="M10 8.5 16 12l-6 3.5z" fill="currentColor" stroke="none"/>';
+        setIcon(!off && !v.paused);
+      }
+      applyMotion(motionOff, false);
+      if (reduce && stored !== 'on') { bar.classList.add('off'); }
+      document.getElementById('vcPlay').addEventListener('click', function () {
+        if (motionOff) { applyMotion(false, true); return; }
+        if (v.paused) { v.play().then(function () { setIcon(true); }).catch(function () {}); }
+        else { v.pause(); setIcon(false); }
+      });
+      document.getElementById('vcMotion').addEventListener('click', function () { applyMotion(!motionOff, true); bar.classList.remove('off'); });
+      v.addEventListener('play', function () { setIcon(true); });
+      v.addEventListener('pause', function () { setIcon(false); });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden && !v.paused) { v.pause(); }
+        else if (!document.hidden && !motionOff) { v.play().catch(function () {}); }
+      });
+    })();
+  </script>
+
 </body>
 </html>
